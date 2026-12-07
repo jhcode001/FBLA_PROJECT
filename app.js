@@ -14,7 +14,7 @@ const firsthtml = `<header id="headerthing">
 
 <div id="mainBody">
     <h1 id="title">GET A J*B <span id="deluxe">(deluxe edition)</span></h1>
-    <button id="startGame" class="start-game-btn" onclick="startGame()">Start Game</button>
+    <button id="startGame" class="start-game-btn" onclick="startGame(this)">Start Game</button>
     <button id="LoadSaves" class="Load-gamesaves-btn">Load Saves</button>
 </div>
 
@@ -59,13 +59,15 @@ const HomePagehtml = `
         </div>
         <div id="MainPartFrame" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
             <h1 style="color: black; font-size: 40px; margin-bottom: 10rem;">Pet</h1>
-            <img src="assets/images/nick.jpeg" alt="imagewhatver" style="height: 50%; width: 50%; margin-bottom: 10rem;">
+            <img src="assets/images/nick.jpeg" alt="imagewhatver" style="height: 30%; width: 20%; margin-bottom: 10rem;">
         </div>
          <div id="SidePartFrame" style="grid-column: 3;">
             
         </div>
     </section>
 `;
+
+
 
 function bg(){
 
@@ -131,10 +133,13 @@ async function startup() {
     
 }
 
-async function startGame() {
+async function startGame(event) {
+    
+    console.log(event)
+    event.disabled = true;
     
      await bg();
-
+    
      setTimeout(() => {
         startup();
         
@@ -143,6 +148,12 @@ async function startGame() {
 }
 
 async function Homepagestart(petname) {
+
+    const buttons = document.body.querySelectorAll('button')
+    
+    buttons.forEach(button =>{
+        button.disabled = true;
+    })
 
     curpet = petname;
     await bg()
