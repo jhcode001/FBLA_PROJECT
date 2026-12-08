@@ -2,6 +2,8 @@
 
 
 let curpet = null;
+let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
+
 
 const firsthtml = `<header id="headerthing">
     <div class="left-side-nav">
@@ -54,16 +56,19 @@ const HomePagehtml = `
     <div id="bgthing"></div>
 
     <section id="MainBoxxy">
-         <div id="SidePartFrame" style="grid-column: 1;">
-            
-        </div>
+        
         <div id="MainPartFrame" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+        <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
+         <div id="SidePartFrame" style="grid-column: 1;">
+         <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+         </div>
+
             <h1 style="color: black; font-size: 40px; margin-bottom: 10rem;">Pet</h1>
             <img src="assets/images/nick.jpeg" alt="imagewhatver" style="height: 30%; width: 20%; margin-bottom: 10rem;">
+
+            <div id="SidePartFrame2" style="grid-column: 3;"></div>
         </div>
-         <div id="SidePartFrame" style="grid-column: 3;">
-            
-        </div>
+         
     </section>
 `;
 
@@ -138,6 +143,7 @@ async function startGame(event) {
     console.log(event)
     event.disabled = true;
     
+    
      await bg();
     
      setTimeout(() => {
@@ -145,6 +151,18 @@ async function startGame(event) {
         
     }, 1000);
     
+}
+
+async function HomePageSkip() {
+    if (HomePageBool == true){
+        
+        setTimeout(() => {
+        document.body.innerHTML = HomePagehtml;
+     }, 1000);
+
+    }else{
+        document.body.innerHTML = firsthtml
+    };
 }
 
 async function Homepagestart(petname) {
@@ -160,6 +178,10 @@ async function Homepagestart(petname) {
     document.body.innerHTML = HomePagehtml;
     await bg2()
 
+    HomePageBool = true;
+
+    localStorage.setItem("HomePageBool", JSON.stringify(HomePageBool));
+
     
 }
 // The following code makes the hambuger menu work once it is given items
@@ -173,4 +195,48 @@ async function Homepagestart(petname) {
             }
         }
 
-document.body.innerHTML = firsthtml
+function toggleSidePart(){
+    let sidepart = document.getElementById("SidePartFrame");
+    let button = document.getElementById("HomePageButton");
+    let button2 = document.getElementById("HomePageXButton");
+
+    if (sidepart.style.opacity == 1){
+        button2.disabled = true;
+
+        sidepart.animate([
+        {transform: 'translateX(-12.2rem)'}
+
+    ], {
+        duration: 500,
+        easing: 'ease-out',
+        fill: 'forwards'
+    });
+    setTimeout(() => {
+        sidepart.style.opacity = 0;
+        button.disabled = false;
+    }, 500);
+
+    }else{
+        button.disabled = true;
+        sidepart.style.opacity = 1;
+
+    sidepart.animate([
+        {transform: 'translateX(12.2rem)'}
+
+    ], {
+        duration: 500,
+        easing: 'ease-out',
+        fill: 'forwards'
+    });
+
+    setTimeout(() => {
+        button2.disabled = false;
+    }, 500);
+
+    };
+
+    
+};
+
+
+window.addEventListener("DOMContentLoaded", HomePageSkip);
