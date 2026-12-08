@@ -7,7 +7,7 @@ const firsthtml = `<header id="headerthing">
     <div class="left-side-nav">
         <img id="GameLogoImg"/>
     </div>
-    <div class="right-side-nav"></div>
+    <div class="right-side-nav"> </div>
 </header>
 
 <div id="bgthing"></div>
@@ -162,5 +162,15 @@ async function Homepagestart(petname) {
 
     
 }
+// The following code makes the hambuger menu work once it is given items
+  function toggleMenu(){
+            var menu = document.getElementById("menuItems");
+            if(menu.style.display === "block"){
+                menu.style.display = "none"
+            }
+            else{
+                menu.style.display = "block"
+            }
+        }
 
 document.body.innerHTML = firsthtml
