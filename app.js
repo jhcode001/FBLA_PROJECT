@@ -80,12 +80,10 @@ const HomePagehtml = `
     <section id="MainBoxxy">
 
         <div id="MainPartFrame" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
-
-            <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
-
-            <div id="SidePartFrame" style="grid-column: 1;">
-                <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
-            </div>
+        <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
+         <div id="SidePartFrame" style="grid-column: 1;">
+         <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+         </div>
 
             <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">Pet</h1>
 

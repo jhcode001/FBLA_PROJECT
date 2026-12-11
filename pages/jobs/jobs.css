@@ -1,0 +1,103 @@
+.job-screen {
+    width: 100%;
+    min-height: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+.job-container {
+    width: 450px;
+    padding: 25px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+}
+
+.job-container h2 {
+    font-size: 22px;
+    font-weight: normal;
+}
+
+#random-job-name {
+    width: 65%;
+    padding: 25px;
+    border: 1px solid #777;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 18px;
+}
+
+#find-job {
+    width: 65%;
+    padding: 30px;
+    background: white;
+    border: 4px solid #3d424a;
+    border-radius: 5px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.job-details-container {
+    width: 480px;
+    min-height: 300px;
+    padding: 35px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 45px;
+}
+
+.job-title {
+    padding: 15px;
+    border: 4px solid #3d424a;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.job-title h2 {
+    margin-top: 0;
+}
+
+.job-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.job-actions button {
+    min-width: 85px;
+    min-height: 65px;
+    padding: 10px;
+    background: white;
+    border: 1px solid #777;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#find-job:hover,
+.job-actions button:hover {
+    background: #3d424a;
+    color: white;
+}
+
+.hidden {
+    display: none;
+}
+
+@media (max-width: 550px) {
+    .job-container,
+    .job-details-container {
+        width: 100%;
+    }
+}
