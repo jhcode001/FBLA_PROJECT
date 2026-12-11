@@ -2,11 +2,60 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=`, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jobs</title>
-    
+    <link rel="stylesheet" href="jobs.css">
 </head>
 <body>
-    
+<section id="job-selection" class="job-screen">
+
+    <div class="job-container">
+
+        <h2>Job Chosen</h2>
+
+        <div id="random-job-name">
+            No job selected
+        </div>
+
+        <button id="find-job">
+            Find a Job
+        </button>
+
+    </div>
+
+</section>
+
+<section id="job-details" class="job-screen hidden">
+
+    <div class="job-details-container">
+
+        <div class="job-title">
+            <h2 id="selected-job-name">Job Name</h2>
+
+            <p id="selected-job-pay">$0/hr</p>
+
+            <p id="selected-job-hours">0 hours per week</p>
+        </div>
+
+        <div class="job-actions">
+
+            <button id="extra-hours">Extra Hours</button>
+
+            <button id="request-raise">Raise</button>
+
+            <button id="request-promotion">Promotion</button>
+
+            <button id="quit-job">Quit</button>
+
+        </div>
+
+        <p id="job-message"></p>
+
+    </div>
+
+</section>
+
+<script src="app.js"></script>
+
 </body>
 </html>
