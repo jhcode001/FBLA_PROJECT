@@ -1,6 +1,5 @@
 
 
-
 let curpet = null;
 
 const firsthtml = `<header id="headerthing">
