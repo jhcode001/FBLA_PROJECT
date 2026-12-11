@@ -60,6 +60,10 @@ const HomePagehtml = `
         <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
          <div id="SidePartFrame" style="grid-column: 1;">
          <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+         <button class="sidebar-menu" id="sidebar-inventory">Inventory</button>
+         <button class="sidebar-menu" id="sidebar-job">Job</button>
+         <button class="sidebar-menu" id="sidebar-shop">Shop</button>
+         <button class="sidebar-menu" id="sidebar-settings">Settings</button>
          </div>
 
             <h1 style="color: black; font-size: 40px; margin-bottom: 10rem;">Pet</h1>
