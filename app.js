@@ -61,10 +61,13 @@ const HomePagehtml = `
         <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
          <div id="SidePartFrame" style="grid-column: 1;">
          <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+         <div id="Listofstuff">
+         <button id="template" class="hudButton" onclick="toggleSidePart2()"></button>
+         </div>
          </div>
 
-            <h1 style="color: black; font-size: 40px; margin-bottom: 10rem;">Pet</h1>
-            <img src="assets/images/nick.jpeg" alt="imagewhatver" style="height: 30%; width: 20%; margin-bottom: 10rem;">
+            <h1 style="color: black; font-size: 40px; margin-bottom: 10rem; user-select:none">Pet</h1>
+            <img src="assets/images/nick.jpeg" alt="imagewhatver" style="height: 30%; width: 20%; margin-bottom: 10rem; user-select:none">
 
             <div id="SidePartFrame2" style="grid-column: 3;"></div>
         </div>
@@ -231,6 +234,52 @@ function toggleSidePart(){
 
     setTimeout(() => {
         button2.disabled = false;
+    }, 500);
+
+    };
+
+    
+};
+
+let boolforsidepart = false
+
+function toggleSidePart2(){
+    let sidepart = document.getElementById("SidePartFrame2");
+
+    if (boolforsidepart){ return};
+
+    if (sidepart.style.opacity == 1){
+        
+        boolforsidepart = true;
+
+        sidepart.animate([
+        {transform: 'translateX(35rem)'}
+
+    ], {
+        duration: 500,
+        easing: 'ease-out',
+        fill: 'forwards'
+    });
+    setTimeout(() => {
+        sidepart.style.opacity = 0;
+        boolforsidepart = false;
+    }, 500);
+
+    }else{
+        boolforsidepart = true;
+        sidepart.style.opacity = 1;
+
+    sidepart.animate([
+        {transform: 'translateX(-35rem)'}
+
+    ], {
+        duration: 500,
+        easing: 'ease-out',
+        fill: 'forwards'
+    });
+
+    setTimeout(() => {
+        boolforsidepart = false;
     }, 500);
 
     };
