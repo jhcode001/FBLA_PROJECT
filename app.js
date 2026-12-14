@@ -172,9 +172,7 @@ async function startGame(event) {
 
 async function HomePageSkip() {
   if (HomePageBool == true) {
-    setTimeout(() => {
       document.body.innerHTML = HomePagehtml;
-    }, 1000);
   } else {
     document.body.innerHTML = firsthtml;
   }
