@@ -330,6 +330,10 @@ img {
   object-fit: cover;
 }
 
+button{
+  user-select: none;
+}
+
 #MainBoxxy {
   width: 90rem;
   height: 100vh;
@@ -360,10 +364,10 @@ img {
 #SidePartFrame2 {
   background-color: #344b57;
   height: 100vh;
-  width: 20vh;
+  width: 50vh;
   border: 2px ridge black;
   position: absolute;
-  margin-left: 110rem;
+  margin-left: 140rem;
   opacity: 1;
 }
 
@@ -402,16 +406,12 @@ img {
 
   cursor: pointer;
 
-  margin-left: 8.25rem;
+    margin-left: 8.25rem;
+    
 }
 
-/* MAIN STATS BACKGROUND */
-/* MAIN STATS BACKGROUND */
-#StatsContainer {
-    border-radius: 12px;
-    padding: 20px;
-    width: 550px;
-    box-sizing: border-box;
+.sidebar-menu{
+ display: block;
+ padding: 20px; 
 }
-
 /*margin-left: 86rem;*/

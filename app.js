@@ -1,3 +1,5 @@
+
+
 let curpet = null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
@@ -70,7 +72,7 @@ const secondadditionaryhtml = `<div id="bgthing"></div>
         <div class="game-icon life-icon">
             <img src="assets/icons/orangeCat.png" alt="Orange Cat">
         </div>
-        <button class="life-button" onclick="Homepagestart('Evil-Cat')">SELECT</button>
+        <button class="life-button" onclick="Homepagestart('Evil Cat')">SELECT</button>
     </div>
 </div>`;
 
@@ -83,84 +85,14 @@ const HomePagehtml = `
         <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
          <div id="SidePartFrame" style="grid-column: 1;">
          <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+         <button class="sidebar-menu" id="sidebar-inventory">Inventory</button>
+         <button class="sidebar-menu" id="sidebar-job">Job</button>
+         <button class="sidebar-menu" id="sidebar-shop">Shop</button>
+         <button class="sidebar-menu" id="sidebar-settings">Settings</button>
          </div>
 
-            <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">Pet</h1>
-
-            <img src="assets/images/nick.jpeg"
-                 alt="Pet"
-                 style="height: 30%; width: 20%; margin-bottom: 1rem;">
-
-            <div id="StatsContainer">
-
-            <div class="dateButton">
-                <p id="date">December 2026</p>
-                <button id="NextMonthButton" onclick="nextMonth()">Next Month</button>
-            </div>
-
-                <div class="stats-layout">
-
-
-                    <div class="stats-left">
-
-                        <div class="stat">
-                            <p>Health: <span id="healthText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="healthFill"></div>
-                            </div>
-                        </div>
-
-                        <div class="stat">
-                            <p>Water: <span id="waterText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="waterFill"></div>
-                            </div>
-                        </div>
-
-                        <div class="stat">
-                            <p>Hunger: <span id="hungerText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="hungerFill"></div>
-                            </div>
-                        </div>
-
-                        <div class="stat">
-                            <p>Hygiene: <span id="hygieneText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="hygieneFill"></div>
-                            </div>
-                        </div>
-
-                        <div class="stat">
-                            <p>Mood: <span id="moodText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="moodFill"></div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- RIGHT SIDE: ENERGY LIGHTNING BOLT -->
-
-                    <div class="stats-right">
-
-                        <div class="energy-container">
-
-                            <div class="lightning-bolt">
-                                <div class="lightning-fill" id="energyFill"></div>
-                            </div>
-
-                            <p>Energy: <span id="energyText">100</span>%</p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- BARS END HERE -->
+            <h1 style="color: black; font-size: 40px; margin-bottom: 10rem;">Pet</h1>
+            <img src="assets/images/nick.jpeg" alt="imagewhatver" style="height: 30%; width: 20%; margin-bottom: 10rem;">
 
             <div id="SidePartFrame2" style="grid-column: 3;"></div>
 
@@ -248,6 +180,20 @@ async function HomePageSkip() {
   }
 }
 
+function imagesetter(petname){
+    if (petname){
+        if (petname == "Nyan"){
+            return "assets/icons/calicoCat.png";
+        } else if (petname == "Mochi"){
+            return "assets/icons/tuxedoCat.png";
+        } else if (petname == "Evil Cat"){
+            return "assets/icons/orangeCat.png";
+        } else {
+           return "assets/images/nick.jpeg";
+        }
+    }
+}
+
 async function Homepagestart(petname) {
   const buttons = document.body.querySelectorAll("button");
 
@@ -255,14 +201,16 @@ async function Homepagestart(petname) {
     button.disabled = true;
   });
 
-  curpet = petname;
-  await bg();
-  document.body.innerHTML = HomePagehtml;
-  await bg2();
+    curpet = petname;
+    await bg()
+    document.body.innerHTML = HomePagehtml;
+    await bg2()
 
   HomePageBool = true;
 
-  localStorage.setItem("HomePageBool", JSON.stringify(HomePageBool));
+    localStorage.setItem("HomePageBool", JSON.stringify(HomePageBool));
+
+    
 }
 // The following code makes the hambuger menu work once it is given items
 function toggleMenu() {
@@ -304,66 +252,11 @@ function toggleSidePart() {
     setTimeout(() => {
       button2.disabled = false;
     }, 500);
-  }
-}
 
-//Bar Js
+    };
 
-// Bar JS
+    
+};
 
-function updateStats() {
-  // Health
-  document.getElementById("healthFill").style.width = health + "%";
-  document.getElementById("healthText").textContent = health;
-
-  // Water
-  document.getElementById("waterFill").style.width = water + "%";
-  document.getElementById("waterText").textContent = water;
-
-  // Hunger
-  document.getElementById("hungerFill").style.width = hunger + "%";
-  document.getElementById("hungerText").textContent = hunger;
-
-  // Hygiene
-  document.getElementById("hygieneFill").style.width = hygiene + "%";
-  document.getElementById("hygieneText").textContent = hygiene;
-
-  // Mood
-  document.getElementById("moodFill").style.width = mood + "%";
-  document.getElementById("moodText").textContent = mood;
-
-  // Energy lightning bolt
-  document.getElementById("energyFill").style.height = energy + "%";
-  document.getElementById("energyText").textContent = energy;
-}
-
-// Moves the game forward one month
-function nextMonth() {
-  health = Math.max(0, health - 2);
-  water = Math.max(0, water - 12);
-  hunger = Math.max(0, hunger - 10);
-  hygiene = Math.max(0, hygiene - 8);
-  mood = Math.max(0, mood - 5);
-  energy = Math.max(0, energy - 10);
-
-  // Move to next month
-  month++;
-
-  if (month >= 12) {
-    month = 0;
-    year++;
-  }
-
-  // Update date
-  document.getElementById("date").textContent = months[month] + " " + year;
-
-  // Update bars
-  updateStats();
-
-  // Game over
-  if (health === 0 || water === 0 || hunger === 0) {
-    console.log("gameover");
-  }
-}
 
 window.addEventListener("DOMContentLoaded", HomePageSkip);
