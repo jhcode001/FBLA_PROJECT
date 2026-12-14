@@ -1,5 +1,3 @@
-
-
 let curpet = null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
@@ -257,6 +255,7 @@ function toggleSidePart() {
 
     
 };
+
 
 
 window.addEventListener("DOMContentLoaded", HomePageSkip);
