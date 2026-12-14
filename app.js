@@ -1,6 +1,10 @@
+<<<<<<< HEAD
+let curpet = null;
+=======
 
 
 let curpet = JSON.parse(localStorage.getItem("CurrentPet")) ?? null;
+>>>>>>> 33e909096cd8e4e407c1ed641e9b7c5e4ec06f97
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
 let health = 100;
@@ -296,6 +300,7 @@ function toggleSidePart2() {
 
     
 };
+
 
 
 window.addEventListener("DOMContentLoaded", HomePageSkip);
