@@ -368,7 +368,7 @@ button{
   border: 2px ridge black;
   position: absolute;
   margin-left: 140rem;
-  opacity: 1;
+  opacity: 0;
 }
 
 #HomePageButton {
