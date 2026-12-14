@@ -1,12 +1,25 @@
 let curpet = null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
+ // Initialize pet stats
 let health = 100;
-let water = 100;
+let thirst = 100;
 let hunger = 100;
 let hygiene = 100;
 let mood = 100;
 let energy = 100;
+let intelligence = 50;
+let intelligenceDec = 0;
+let goldBonus = 1;
+let expBonus = 1;
+let healthDec = 1;
+let thirstDec = 1;
+let hungerDec = 1;
+let hygieneDec = 1;
+let moodDec = 1;
+let energyDec = 1;
+let goodEventChance = 0;
+let badEventChance = 0;
 
 // Starting date
 let month = 0;
@@ -81,9 +94,18 @@ const HomePagehtml = `
 
         <div id="MainPartFrame" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
         <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
-         <div id="SidePartFrame" style="grid-column: 1;">
-         <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
-         </div>
+
+        <!--side bar -->
+        <div id="SidePartFrame" style="grid-column: 1;">
+          <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+          <div class="sidebar-menu">
+            <button id="homeMenuButton" class="sidebar-button" onclick="goHome()">Home</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openInventory()">Inventory</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openJobs()">Jobs</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openShop()">Shop</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openSettings()">Settings</button>
+          </div>
+        </div>
 
             <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">Pet</h1>
 
@@ -100,63 +122,76 @@ const HomePagehtml = `
 
                 <div class="stats-layout">
 
+    <!-- left side: intelligence -->
 
-                    <div class="stats-left">
+    <div class="stats-intelligence">
+        <div class="intelligence-container">
 
-                        <div class="stat">
-                            <p>Health: <span id="healthText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="healthFill"></div>
-                            </div>
-                        </div>
+            <div class="intelligence-bar">
+                <div id="intelligenceFill"></div>
+            </div>
 
-                        <div class="stat">
-                            <p>Water: <span id="waterText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="waterFill"></div>
-                            </div>
-                        </div>
+            <p>Intelligence: <span id="intelligenceText">50</span>%</p>
 
-                        <div class="stat">
-                            <p>Hunger: <span id="hungerText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="hungerFill"></div>
-                            </div>
-                        </div>
+        </div>
+    </div>
 
-                        <div class="stat">
-                            <p>Hygiene: <span id="hygieneText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="hygieneFill"></div>
-                            </div>
-                        </div>
+    <!-- middle: main stats -->
 
-                        <div class="stat">
-                            <p>Mood: <span id="moodText">100</span>%</p>
-                            <div class="bar">
-                                <div class="fill" id="moodFill"></div>
-                            </div>
-                        </div>
+    <div class="stats-left">
 
-                    </div>
+        <div class="stat">
+            <p>Health: <span id="healthText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="healthFill"></div>
+            </div>
+        </div>
 
-                    <!-- RIGHT SIDE: ENERGY LIGHTNING BOLT -->
+        <div class="stat">
+            <p>Thirst: <span id="thirstText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="thirstFill"></div>
+            </div>
+        </div>
 
-                    <div class="stats-right">
+        <div class="stat">
+            <p>Hunger: <span id="hungerText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="hungerFill"></div>
+            </div>
+        </div>
 
-                        <div class="energy-container">
+        <div class="stat">
+            <p>Hygiene: <span id="hygieneText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="hygieneFill"></div>
+            </div>
+        </div>
 
-                            <div class="lightning-bolt">
-                                <div class="lightning-fill" id="energyFill"></div>
-                            </div>
+        <div class="stat">
+            <p>Mood: <span id="moodText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="moodFill"></div>
+            </div>
+        </div>
 
-                            <p>Energy: <span id="energyText">100</span>%</p>
+    </div>
 
-                        </div>
+    <!-- right side: energy -->
 
-                    </div>
+    <div class="stats-right">
+        <div class="energy-container">
 
-                </div>
+            <div class="lightning-bolt">
+                <div class="lightning-fill" id="energyFill"></div>
+            </div>
+
+            <p>Energy: <span id="energyText">100</span>%</p>
+
+        </div>
+    </div>
+
+</div>
 
             </div>
 
@@ -258,11 +293,11 @@ async function Homepagestart(petname) {
   curpet = petname;
   await bg();
   document.body.innerHTML = HomePagehtml;
-  await bg2();
-
+  
   HomePageBool = true;
+  localStorage.setItem("HomePageBool", JSON.stringify(true));
 
-  localStorage.setItem("HomePageBool", JSON.stringify(HomePageBool));
+  await bg2();
 }
 // The following code makes the hambuger menu work once it is given items
 function toggleMenu() {
@@ -272,6 +307,27 @@ function toggleMenu() {
   } else {
     menu.style.display = "block";
   }
+}
+
+// Select a menu item in the sidebar
+
+function selectMenu(button) {
+    document.querySelectorAll(".sidebar-button")
+        .forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+    button.classList.add("active");
+}
+
+// Go to the home button function
+
+function goHome() {
+    HomePageBool = false;
+
+    localStorage.setItem("HomePageBool", JSON.stringify(false));
+
+    document.body.innerHTML = firsthtml;
 }
 
 function toggleSidePart() {
@@ -290,10 +346,12 @@ function toggleSidePart() {
     setTimeout(() => {
       sidepart.style.opacity = 0;
       button.disabled = false;
+      button.style.visibility = "visible";
     }, 500);
   } else {
     button.disabled = true;
     sidepart.style.opacity = 1;
+    button.style.visibility = "hidden";
 
     sidepart.animate([{ transform: "translateX(12.2rem)" }], {
       duration: 500,
@@ -307,44 +365,495 @@ function toggleSidePart() {
   }
 }
 
-//Bar Js
+// good event function
+
+function goodEvent() {
+  let event = Math.floor(Math.random() * 6);
+
+  if (event === 0) {
+    mood = Math.min(100, mood + 10);
+    console.log("your cat found a new toy!");
+  }
+  if (event === 1) {
+    hunger = Math.min(100, hunger + 15);
+    console.log("your cat found some food!");
+  }
+  if (event === 2) {
+    hygiene = Math.min(100, hygiene + 15);
+    console.log("your cat cleaned itself!");
+  }
+  if (event === 3) {
+    intelligence = Math.min(100, intelligence + 2);
+    console.log("your cat learned a new trick!");
+  }
+  if (event === 4) {
+    energy = Math.min(100, energy + 10);
+    console.log("your cat had a great nap!");
+  }
+  if (event === 5) {
+    thirst = Math.min(100, thirst + 10);
+    console.log("your cat found some water!");
+  }
+}
+
+// bad event function
+
+function badEvent() {
+  let event = Math.floor(Math.random() * 6);
+
+  if (event === 0) {
+    mood = Math.max(0, mood - 10);
+    console.log("your cat lost it's favorite toy!");
+  }
+  if (event === 1) {
+    thirst = Math.max(0, thirst - 10);
+    console.log("your cat spilt it's water!");
+  }
+  if (event === 2) {
+    hygiene = Math.max(0, hygiene - 20);
+    console.log("your cat rolled around in the dirt!");
+  }
+  if (event === 3) {
+    health = Math.max(0, health - 5);
+    intelligence = Math.max(0, intelligence - 1);
+    console.log("your cat ate something bad!");
+  }
+  if (event === 4) {
+    energy = Math.max(0, energy - 15);
+    console.log("your cat had a bad nap!");
+  }
+  if (event === 5) {
+    hunger = Math.max(0, hunger - 10);
+    console.log("your cat knocked over its food!");
+  }
+}
+
+// random event function
+
+function randomEvent() {
+
+  if(intelligence === 100) {
+    goodEventChance = 40;
+    badEventChance = 1;
+  }else if (intelligence >= 90 && intelligence <= 99) {
+    goodEventChance = 35;
+    badEventChance = 3;
+  }else if (intelligence >= 80 && intelligence <= 89) {
+    goodEventChance = 30;
+    badEventChance = 5;
+  }else if (intelligence >= 70 && intelligence <= 79) {
+    goodEventChance = 25;
+    badEventChance = 8;
+  }else if (intelligence >= 60 && intelligence <= 69) {
+    goodEventChance = 20;
+    badEventChance = 10;
+  }else if (intelligence >= 50 && intelligence <= 59) {
+    goodEventChance = 15;
+    badEventChance = 15;
+  }else if (intelligence >= 40 && intelligence <= 49) {
+    goodEventChance = 12;
+    badEventChance = 20;
+  }else if (intelligence >= 30 && intelligence <= 39) {
+    goodEventChance = 9;
+    badEventChance = 25;
+  }else if (intelligence >= 20 && intelligence <= 29) {
+    goodEventChance = 6;
+    badEventChance = 30;
+  }else if (intelligence >= 10 && intelligence <= 19) {
+    goodEventChance = 3;
+    badEventChance = 35;
+  }else {
+    goodEventChance = 1;
+    badEventChance = 40;
+  }
+
+  let roll = Math.random()*100;
+
+  if (roll < goodEventChance) {
+    goodEvent();
+  } else if (roll < goodEventChance + badEventChance) {
+    badEvent();
+  } else {
+    console.log("No event happened.");
+  }
+}
 
 // Bar JS
 
 function updateStats() {
   // Health
   document.getElementById("healthFill").style.width = health + "%";
-  document.getElementById("healthText").textContent = health;
+  document.getElementById("healthText").textContent = health.toFixed(0);
 
-  // Water
-  document.getElementById("waterFill").style.width = water + "%";
-  document.getElementById("waterText").textContent = water;
+  // Thirst
+  document.getElementById("thirstFill").style.width = thirst + "%";
+  document.getElementById("thirstText").textContent = thirst.toFixed(0);
 
   // Hunger
   document.getElementById("hungerFill").style.width = hunger + "%";
-  document.getElementById("hungerText").textContent = hunger;
+  document.getElementById("hungerText").textContent = hunger.toFixed(0);
 
   // Hygiene
   document.getElementById("hygieneFill").style.width = hygiene + "%";
-  document.getElementById("hygieneText").textContent = hygiene;
+  document.getElementById("hygieneText").textContent = hygiene.toFixed(0);
 
   // Mood
   document.getElementById("moodFill").style.width = mood + "%";
-  document.getElementById("moodText").textContent = mood;
+  document.getElementById("moodText").textContent = mood.toFixed(0);
 
   // Energy lightning bolt
   document.getElementById("energyFill").style.height = energy + "%";
-  document.getElementById("energyText").textContent = energy;
+  document.getElementById("energyText").textContent = energy.toFixed(0);
+
+  // Intelligence
+  document.getElementById("intelligenceFill").style.height = intelligence + "%";
+  document.getElementById("intelligenceText").textContent = intelligence.toFixed(0);
 }
 
 // Moves the game forward one month
 function nextMonth() {
-  health = Math.max(0, health - 2);
-  water = Math.max(0, water - 12);
-  hunger = Math.max(0, hunger - 10);
-  hygiene = Math.max(0, hygiene - 8);
-  mood = Math.max(0, mood - 5);
-  energy = Math.max(0, energy - 10);
+intelligenceDec = 0;
+  //if statments for health, thirst, hunger, hygiene, mood, and energy
+
+
+  //if statments for health
+
+  if (health === 100){
+    goldBonus *= 1.2;
+    expBonus *= 1.2;
+  }else if (health >= 90 && health <= 99){
+    goldBonus *= 1.1;
+    expBonus *= 1.1;
+  }else if (health >= 70 && health <= 89){
+    goldBonus *= 1.05;
+    expBonus *= 1.05;
+  }else if (health >= 50 && health <= 69){
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if(health >= 30 && health <= 49){
+    energyDec *= 1.15;
+    moodDec *= 1.1;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if (health >= 20 && health <= 29){
+    energyDec *= 1.3;
+    moodDec *= 1.2;
+    goldBonus *= 0.95;
+    expBonus *= 0.95;
+    intelligenceDec += 0.5;
+  } else if (health >= 10 && health <= 19){
+    energyDec *= 1.5;
+    moodDec *= 1.35;
+    goldBonus *= 0.85;
+    expBonus *= 0.85;
+    intelligenceDec += 1;
+  }else if (health >= 1 && health <= 9){
+    energyDec *= 1.75;
+    moodDec *= 1.5;
+    goldBonus *= 0.7;
+    expBonus *= 0.7;
+    intelligenceDec += 2;
+  }
+
+  //if statments for thirst
+
+  if (thirst === 100){
+    goldBonus *= 1.1;
+    expBonus *= 1.1;
+  }else if (thirst >= 90 && thirst <= 99){
+    goldBonus *= 1.05;
+    expBonus *= 1.05;
+  }else if (thirst >= 70 && thirst <= 89){
+    goldBonus *= 1.02;
+    expBonus *= 1.02;
+  }else if (thirst >= 50 && thirst <= 69){
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if(thirst >= 30 && thirst <= 49){
+    energyDec *= 1.15;
+    moodDec *= 1.1;
+    healthDec *= 1.1;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if (thirst >= 20 && thirst <= 29){
+    energyDec *= 1.3;
+    moodDec *= 1.2;
+    healthDec *= 1.25;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  } else if (thirst >= 10 && thirst <= 19){
+    energyDec *= 1.5;
+    moodDec *= 1.35;
+    healthDec *= 1.5;
+    goldBonus *= 0.9;
+    expBonus *= 0.9;
+    intelligenceDec += 0.5;
+  }else if (thirst >= 1 && thirst <= 9){
+    energyDec *= 1.8;
+    moodDec *= 1.5;
+    healthDec *= 2.0;
+    goldBonus *= 0.8;
+    expBonus *= 0.8;
+    intelligenceDec += 1;
+  }
+
+  //if statments for hunger
+
+  if (hunger === 100){
+    goldBonus *= 1.1;
+    expBonus *= 1.1;
+  }else if (hunger >= 90 && hunger <= 99){
+    goldBonus *= 1.05;
+    expBonus *= 1.05;
+  }else if (hunger >= 70 && hunger <= 89){
+    goldBonus *= 1.02;
+    expBonus *= 1.02;
+  }else if (hunger >= 50 && hunger <= 69){
+    energyDec *= 1.1;
+    thirstDec *= 1.05;
+    healthDec *= 1.0;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if(hunger >= 30 && hunger <= 49){
+    energyDec *= 1.2;
+    thirstDec *= 1.1;
+    healthDec *= 1.1;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if (hunger >= 20 && hunger <= 29){
+    energyDec *= 1.35;
+    thirstDec *= 1.2;
+    healthDec *= 1.25;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+    intelligenceDec += 0.5;
+  } else if (hunger >= 10 && hunger <= 19){
+    energyDec *= 1.5;
+    thirstDec *= 1.3;
+    healthDec *= 1.5;
+    goldBonus *= 0.9;
+    expBonus *= 0.9;
+    intelligenceDec += 1;
+  }else if (hunger >= 1 && hunger <= 9){
+    energyDec *= 2.0;
+    thirstDec *= 1.5;
+    healthDec *= 2.0;
+    goldBonus *= 0.8;
+    expBonus *= 0.8;
+    intelligenceDec += 2;
+  }
+
+  //if statments for hygiene
+
+  if (hygiene === 100){
+    goldBonus *= 1.05;
+    expBonus *= 1.05;
+  }else if (hygiene >= 90 && hygiene <= 99){
+    goldBonus *= 1.03;
+    expBonus *= 1.03;
+  }else if (hygiene >= 70 && hygiene <= 89){
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if (hygiene >= 50 && hygiene <= 69){
+    moodDec *= 1.1;
+    healthDec *= 1.0;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if(hygiene >= 30 && hygiene <= 49){
+    moodDec *= 1.25;
+    healthDec *= 1.1;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if (hygiene >= 20 && hygiene <= 29){
+    moodDec *= 1.4;
+    healthDec *= 1.2;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  } else if (hygiene >= 10 && hygiene <= 19){
+    moodDec *= 1.6;
+    healthDec *= 1.35;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if (hygiene >= 1 && hygiene <= 9){
+    moodDec *= 1.8;
+    healthDec *= 1.5;
+    goldBonus *= 0.9;
+    expBonus *= 0.9;
+  }else{
+    moodDec *= 2;
+    healthDec *= 1.65;
+    goldBonus *= 0.8;
+    expBonus *= 0.8;
+  }
+
+
+  //if statments for mood
+
+  if (mood === 100){
+    goldBonus *= 1.05;
+    expBonus *= 1.03;
+  }else if (mood >= 90 && mood <= 99){
+    goldBonus *= 1.03;
+    expBonus *= 1.01;
+  }else if (mood >= 70 && mood <= 89){
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if (mood >= 50 && mood <= 69){
+    energyDec *= 1.1;
+    healthDec *= 1.0;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if(mood >= 30 && mood <= 49){
+    energyDec *= 1.2;
+    healthDec *= 1.05;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+    intelligenceDec += 0.5;
+  }else if (mood >= 20 && mood <= 29){
+    energyDec *= 1.3;
+    healthDec *= 1.1;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+    intelligenceDec += 1;
+  } else if (mood >= 10 && mood <= 19){
+    energyDec *= 1.4;
+    healthDec *= 1.2;
+    goldBonus *= 0.95;
+    expBonus *= 0.95;
+    intelligenceDec += 1.5;
+  }else if (mood >= 0 && mood <= 9){
+    energyDec *= 1.6;
+    healthDec *= 1.3;
+    goldBonus *= 0.85;
+    expBonus *= 0.85;
+    intelligenceDec += 2;
+  }else{
+    energyDec *= 1.8;
+    healthDec *= 1.4;
+    goldBonus *= 0.75;
+    expBonus *= 0.75;
+    intelligenceDec += 2.5;
+  }
+
+  //if statments for energy
+
+  if (energy === 100){
+    goldBonus *= 1.1;
+    expBonus *= 1.1;
+  }else if (energy >= 90 && energy <= 99){
+    goldBonus *= 1.05;
+    expBonus *= 1.05;
+  }else if (energy >= 70 && energy <= 89){
+    goldBonus *= 1.02;
+    expBonus *= 1.02;
+  }else if (energy >= 50 && energy <= 69){
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if(energy >= 30 && energy <= 49){
+    moodDec *= 1.1;
+    healthDec *= 1.05;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  }else if (energy >= 20 && energy <= 29){
+    moodDec *= 1.2;
+    healthDec *= 1.1;
+    goldBonus *= 1.0;
+    expBonus *= 1.0;
+  } else if (energy >= 10 && energy <= 19){
+    moodDec *= 1.35;
+    healthDec *= 1.2;
+    goldBonus *= 0.95;
+    expBonus *= 0.95;
+    intelligenceDec += 0.5;
+  }else if (energy >= 0 && energy <= 9){
+    moodDec *= 1.5;
+    healthDec *= 1.4;
+    goldBonus *= 0.85;
+    expBonus *= 0.85;
+    intelligenceDec += 1;
+  }
+
+  //if statments for intelligence
+
+  if (intelligence === 100){
+    hungerDec *= 0.8;
+    thirstDec *= 0.8;
+    hygieneDec *= 0.6;
+    moodDec *= 0.75;
+    energyDec *= 0.7;
+  }else if (intelligence >= 90 && intelligence <= 99){
+    hungerDec *= 0.85;
+    thirstDec *= 0.85;
+    hygieneDec *= 0.7;
+    moodDec *= 0.8;
+    energyDec *= 0.8;
+  }else if (intelligence >= 80 && intelligence <= 89){
+    hungerDec *= 0.9;
+    thirstDec *= 0.9;
+    hygieneDec *= 0.8;
+    moodDec *= 0.85;
+    energyDec *= 0.85;
+  }else if (intelligence >= 70 && intelligence <= 79){
+    hungerDec *= 0.95;
+    thirstDec *= 0.95;
+    hygieneDec *= 0.9;
+    moodDec *= 0.9;
+    energyDec *= 0.9;
+  }else if(intelligence >= 60 && intelligence <= 69){
+    hungerDec *= 1.0;
+    thirstDec *= 1.0;
+    hygieneDec *= 0.95;
+    moodDec *= 0.95;
+    energyDec *= 0.95;
+  }else if (intelligence >= 50 && intelligence <= 59){
+    hungerDec *= 1.0;
+    thirstDec *= 1.0;
+    hygieneDec *= 1.0;
+    moodDec *= 1.0;
+    energyDec *= 1.0;
+  } else if (intelligence >= 40 && intelligence <= 49){
+    hungerDec *= 1.0;
+    thirstDec *= 1.0;
+    hygieneDec *= 1.05;
+    moodDec *= 1.05;
+    energyDec *= 1.05;
+  }else if (intelligence >= 30 && intelligence <= 39){
+    hungerDec *= 1.05;
+    thirstDec *= 1.05;
+    hygieneDec *= 1.1;
+    moodDec *= 1.1;
+    energyDec *= 1.1;
+  }else if (intelligence >= 20 && intelligence <= 29){
+    hungerDec *= 1.1;
+    thirstDec *= 1.1;
+    hygieneDec *= 1.2;
+    moodDec *= 1.15;
+    energyDec *= 1.15;
+  }else if (intelligence >= 10 && intelligence <= 19){
+    hungerDec *= 1.15;
+    thirstDec *= 1.15;
+    hygieneDec *= 1.35;
+    moodDec *= 1.25;
+    energyDec *= 1.2;
+  }else if (intelligence >= 0 && intelligence <= 9){
+    hungerDec *= 1.2;
+    thirstDec *= 1.2;
+    hygieneDec *= 1.5;
+    moodDec *= 1.35;
+    energyDec *= 1.3;
+  }
+
+  //if statments for energy
+  health = Math.max(0, health - 1*healthDec);
+  thirst = Math.max(0, thirst - 12*thirstDec);
+  hunger = Math.max(0, hunger - 10*hungerDec);
+  hygiene = Math.max(0, hygiene - 6*hygieneDec);
+  mood = Math.max(0, mood - 4*moodDec);
+  energy = Math.max(0, energy - 6*energyDec);
+  intelligence = Math.max(0, intelligence -intelligenceDec);
+
+  // Triggers a random event
+  randomEvent();
 
   // Move to next month
   month++;
@@ -361,7 +870,15 @@ function nextMonth() {
   updateStats();
 
   // Game over
-  if (health === 0 || water === 0 || hunger === 0) {
+  if (thirst === 0) {
+    health = Math.max(0, health - 15);
+  }
+
+  if (hunger === 0) {
+    health = Math.max(0, health - 10);
+  }
+
+  if (health === 0) {
     console.log("gameover");
   }
 }
