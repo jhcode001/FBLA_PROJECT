@@ -1,7 +1,6 @@
 
 
-
-let curpet = null;
+let curpet = JSON.parse(localStorage.getItem("CurrentPet")) ?? null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
 
@@ -48,7 +47,7 @@ const secondadditionaryhtml = `<div id="bgthing"></div>
         <div class="game-icon life-icon">
             <img src="assets/icons/orangeCat.png" alt="Orange Cat">
         </div>
-        <button class="life-button" onclick="Homepagestart('Evil-Cat')">SELECT</button>
+        <button class="life-button" onclick="Homepagestart('Evil Cat')">SELECT</button>
     </div>
 </div>`;
 
@@ -61,13 +60,15 @@ const HomePagehtml = `
         <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
          <div id="SidePartFrame" style="grid-column: 1;">
          <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+
          <div id="Listofstuff">
          <button id="template" class="hudButton" onclick="toggleSidePart2()"></button>
          </div>
+
          </div>
 
-            <h1 style="color: black; font-size: 40px; margin-bottom: 10rem; user-select:none">Pet</h1>
-            <img src="assets/images/nick.jpeg" alt="imagewhatver" style="height: 30%; width: 20%; margin-bottom: 10rem; user-select:none">
+            <h1 style="color: black; font-size: 40px; margin-bottom: 10rem; user-select:none">${curpet}</h1>
+            <img src=${imagesetter(curpet)} alt="imagewhatver" style="height: 30%; width: 20%; margin-bottom: 10rem; user-select:none">
 
             <div id="SidePartFrame2" style="grid-column: 3;"></div>
         </div>
@@ -168,6 +169,20 @@ async function HomePageSkip() {
     };
 }
 
+function imagesetter(petname){
+    if (petname){
+        if (petname == "Nyan"){
+            return "assets/icons/calicoCat.png";
+        } else if (petname == "Mochi"){
+            return "assets/icons/tuxedoCat.png";
+        } else if (petname == "Evil Cat"){
+            return "assets/icons/orangeCat.png";
+        } else {
+           return "assets/images/nick.jpeg";
+        }
+    }
+}
+
 async function Homepagestart(petname) {
 
     const buttons = document.body.querySelectorAll('button')
@@ -176,6 +191,7 @@ async function Homepagestart(petname) {
         button.disabled = true;
     })
 
+    console.log(petname)
     curpet = petname;
     await bg()
     document.body.innerHTML = HomePagehtml;
@@ -184,6 +200,7 @@ async function Homepagestart(petname) {
     HomePageBool = true;
 
     localStorage.setItem("HomePageBool", JSON.stringify(HomePageBool));
+    localStorage.setItem("CurrentPet", JSON.stringify(curpet));
 
     
 }
