@@ -1,6 +1,10 @@
 let curpet = JSON.parse(localStorage.getItem("CurrentPet")) ?? null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
+if (!curpet){
+  HomePageBool = false;
+}
+
  // Initialize pet stats
 let health = 100;
 let thirst = 100;
@@ -127,9 +131,9 @@ const HomePagehtml = `
           </div>
         </div>
 
-            <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">Pet</h1>
+            <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">${curpet}</h1>
 
-            <img src="assets/images/nick.jpeg"
+            <img src=${imagesetter(curpet)}
                  alt="Pet"
                  style="height: 30%; width: 20%; margin-bottom: 1rem;">
 
@@ -442,13 +446,129 @@ async function Homepagestart(petname) {
 
   curpet = petname;
   await bg();
-  document.body.innerHTML = HomePagehtml;
+  document.body.innerHTML = `<div id="bgthing"></div>
+
+    <section id="MainBoxxy">
+
+        <div id="MainPartFrame" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+        <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
+
+        <!--side bar -->
+        <div id="SidePartFrame" style="grid-column: 1;">
+          <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+          <div class="sidebar-menu">
+            <button id="homeMenuButton" class="sidebar-button" onclick="goHome()">Home</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openInventory()">Inventory</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openJobs()">Jobs</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openShop()">Shop</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openSettings()">Settings</button>
+          </div>
+        </div>
+
+            <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">${curpet}</h1>
+
+            <img src=${imagesetter(curpet)}
+                 alt="Pet"
+                 style="height: 30%; width: 20%; margin-bottom: 1rem;">
+
+            <div id="StatsContainer">
+
+            <div class="dateButton">
+                <p id="date">December 2026</p>
+                <button id="NextMonthButton" onclick="nextMonth()">Next Month</button>
+            </div>
+
+                <div class="stats-layout">
+
+    <!-- left side: intelligence -->
+
+    <div class="stats-intelligence">
+        <div class="intelligence-container">
+
+            <div class="intelligence-bar">
+                <div id="intelligenceFill"></div>
+            </div>
+
+            <p>Intelligence: <span id="intelligenceText">50</span>%</p>
+
+        </div>
+    </div>
+
+    <!-- middle: main stats -->
+
+    <div class="stats-left">
+
+        <div class="stat">
+            <p>Health: <span id="healthText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="healthFill"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <p>Thirst: <span id="thirstText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="thirstFill"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <p>Hunger: <span id="hungerText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="hungerFill"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <p>Hygiene: <span id="hygieneText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="hygieneFill"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <p>Mood: <span id="moodText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="moodFill"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- right side: energy -->
+
+    <div class="stats-right">
+        <div class="energy-container">
+
+            <div class="lightning-bolt">
+                <div class="lightning-fill" id="energyFill"></div>
+            </div>
+
+            <p>Energy: <span id="energyText">100</span>%</p>
+
+        </div>
+    </div>
+
+</div>
+
+            </div>
+
+            <!-- BARS END HERE -->
+
+            <div id="SidePartFrame2" style="grid-column: 3;"></div>
+
+        </div>
+
+    </section>
+`;
   
   HomePageBool = true;
   localStorage.setItem("HomePageBool", JSON.stringify(true));
+  localStorage.setItem("CurrentPet", JSON.stringify(curpet));
 
   await bg2();
 }
+
 // The following code makes the hambuger menu work once it is given items
 function toggleMenu() {
   var menu = document.getElementById("menuItems");
