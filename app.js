@@ -767,9 +767,175 @@ function openInventory() {
 }
 
 function closeInventory() {
-    document.getElementById("SidePartFrame2")
-        inventory.classList.remove("open");
+    document.getElementById("SidePartFrame2").classList.remove("open");
 }
+
+// Close the Shop
+function closeShop() {
+    const shop = document.getElementById("shopPopout");
+
+    if (shop) {
+        shop.remove();
+    }
+}
+
+// shop
+const shopItems = [
+    { name: "Basic Food", price: 10, emoji: "🐟" },
+    { name: "Fresh Water", price: 8, emoji: "💧" },
+    { name: "Cat Toy", price: 25, emoji: "🧸" },
+    { name: "Soft Blanket", price: 35, emoji: "🛏️" },
+    { name: "Grooming Brush", price: 20, emoji: "🪮" },
+    { name: "Treat Pack", price: 15, emoji: "🦴" },
+    { name: "Comfy Bed", price: 50, emoji: "🐈" },
+    { name: "Scratch Post", price: 45, emoji: "🪵" }
+];
+
+// Add the Shop's styling
+function addShopStyles() {
+    if (document.getElementById("shopStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "shopStyles";
+
+    style.textContent = `
+        #shopPopout {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+
+        width: 550px;
+        max-width: 90vw;
+        max-height: 80vh;
+
+        z-index: 1000;
+        background: white;
+        padding: 20px;
+        overflow-y: auto;
+        border-radius: 12px;
+        box-sizing: border-box;
+    }
+
+        #shopHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #shopItems {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .shop-item {
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .shop-item button {
+            margin-top: 8px;
+            cursor: pointer;
+        }
+    `;
+
+    document.head.appendChild(style);
+}
+
+// Open the Shop
+function openShop() {
+    const shopHost = document.getElementById("SidePartFrame2");
+
+    if (!shopHost) return;
+
+    if (!window.GameGold) {
+        console.error("Gold system was not loaded. Check your script tags.");
+        return;
+    }
+
+    addShopStyles();
+
+    // Make sure the existing side panel is open
+    shopHost.classList.add("open");
+
+    // Don't create a second Shop if one is already open
+    if (document.getElementById("shopPopout")) return;
+
+    const shop = document.createElement("section");
+    shop.id = "shopPopout";
+
+    let shopHTML = `
+        <div id="shopHeader">
+            <h2>Shop</h2>
+            <button onclick="closeShop()">X</button>
+        </div>
+
+        <p id="shopGoldBalance">Gold: ${window.GameGold.getBalance()}</p>
+
+        <div id="shopItems">
+    `;
+
+    shopItems.forEach((item, index) => {
+        shopHTML += `
+            <div class="shop-item">
+                <h3>${item.emoji} ${item.name}</h3>
+                <p>${item.price} Gold</p>
+                <button onclick="buyShopItem(${index})">Buy</button>
+            </div>
+        `;
+    });
+
+    shopHTML += `</div>`;
+
+    shop.innerHTML = shopHTML;
+
+    // Close Inventory if it is currently open
+    document.getElementById("SidePartFrame2").classList.remove("open");
+
+    // Add Shop directly to the page instead of Inventory
+    document.body.appendChild(shop);
+}
+
+// Close the Shop
+function closeShop() {
+    const shop = document.getElementById("shopPopout");
+
+    if (shop) {
+        shop.remove();
+    }
+
+    document.getElementById("SidePartFrame2").classList.remove("open");
+}
+
+// Buy an item using the existing Gold system
+function buyShopItem(index) {
+    const item = shopItems[index];
+
+    if (!item || !window.GameGold) return;
+
+    if (window.GameGold.spend(item.price)) {
+        updateShopGoldDisplay();
+        alert("You bought " + item.name + "!");
+    } else {
+        alert("You don't have enough gold!");
+    }
+}
+
+// Refresh the displayed Gold balance
+function updateShopGoldDisplay() {
+    const goldDisplay = document.getElementById("shopGoldBalance");
+
+    if (goldDisplay && window.GameGold) {
+        goldDisplay.textContent = "Gold: " + window.GameGold.getBalance();
+    }
+}
+
+// Update the Shop whenever the Gold balance changes
+window.addEventListener("goldChanged", updateShopGoldDisplay);
 
 // Open jobs popup
 
