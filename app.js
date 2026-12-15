@@ -3,6 +3,10 @@
 let curpet = JSON.parse(localStorage.getItem("CurrentPet")) ?? null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
+if (!curpet){
+  HomePageBool = false;
+}
+
  // Initialize pet stats
 let health = 100;
 let thirst = 100;
