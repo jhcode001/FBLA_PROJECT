@@ -51,9 +51,29 @@ body {
   align-items: center;
 }
 
-#MainBoxxy {
-    width: 100%;
-    min-height: 100vh;
+#mainBody {
+  flex: 1;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  background-color: #9db9c7;
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(205, 226, 236, 0.2) 0%,
+      rgba(155, 190, 205, 0.08) 30%,
+      rgba(155, 190, 205, 0.08) 70%,
+      rgba(65, 90, 105, 0.25) 100%
+    ),
+    url("./assets/images/starting-page.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 #title {

@@ -553,7 +553,125 @@ async function Homepagestart(petname) {
 
             <!-- BARS END HERE -->
 
-            <div id="SidePartFrame2" style="grid-column: 3;"></div>
+            <div id="JobsPopup" class="hidden">
+
+              <div class="jobs-popup-content">
+
+                  <button id="JobsXButton" onclick="closeJobs()">X</button>
+
+                  <h1 class="jobs-heading">Jobs</h1>
+
+                  <section id="job-selection" class="job-screen">
+
+                      <div class="job-container">
+
+                          <h2>Job Chosen</h2>
+
+                          <div id="random-job-name">
+                              No job selected
+                          </div>
+
+                          <button id="find-job" onclick="findJob()">
+                              Find a Job
+                          </button>
+
+                      </div>
+
+                  </section>
+
+                  <section id="job-details" class="job-screen hidden">
+
+                      <div class="job-details-container">
+
+                          <div class="job-title">
+
+                              <h2 id="selected-job-name">Job Name</h2>
+
+                              <p id="selected-job-pay">$0/month</p>
+
+                              <p id="selected-job-hours">0 hours per week</p>
+
+                          </div>
+
+                          <div class="job-actions">
+
+                              <button id="extra-hours">Extra Hours</button>
+
+                              <button id="request-raise">Raise</button>
+
+                              <button id="request-promotion">Promotion</button>
+
+                              <button id="quit-job" onclick="quitJob()">Quit</button>
+
+                          </div>
+
+                          <p id="job-message"></p>
+
+                      </div>
+
+                  </section>
+
+              </div>
+
+          </div>
+
+
+            <div id="SidePartFrame2">
+              <button id="InventoryXButton" onclick="closeInventory()">X</button>
+              <h2>Inventory</h2>
+
+              <div class="inventory-grid">
+
+                  <div class="inventory-item">
+                      <span>💧</span>
+                      <p>Water</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🥛</span>
+                      <p>Milk</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🐟</span>
+                      <p>Food</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧼</span>
+                      <p>Soap</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧶</span>
+                      <p>Yarn</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧸</span>
+                      <p>Toy</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>💊</span>
+                      <p>Medicine</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>📚</span>
+                      <p>Book</p>
+                      <p>x0</p>
+                  </div>
+
+              </div>
+          </div>
 
         </div>
 
