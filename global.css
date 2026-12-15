@@ -5,6 +5,7 @@
   margin: 0;
   box-sizing: border-box;
   font-family: "VT323", monospace;
+  color: #26343d;
 }
 
 body {
@@ -341,9 +342,11 @@ button{
 }
 
 #MainPartFrame {
-  background:
-    repeating-linear-gradient(#26343d, #6e9fb5),
-    linear-gradient(to bottom, red, yellow);
+  background-image: url("./assets/images/main-game-image.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
   height: 100vh;
   width: 96rem;
   border: 2px ridge black;
@@ -351,7 +354,7 @@ button{
 }
 
 #SidePartFrame {
-  background-color: #344b57;
+  background-color: #d8e5ed;
   height: 100vh;
   width: 20vh;
   border: 2px ridge black;
@@ -379,12 +382,15 @@ button{
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    border: none;
+    border: 2px solid black;
 
     font-family: "VT323", monospace;
     font-size: 20px;
     color: black;
     cursor: pointer;
+     box-shadow:
+    0px 4px 15px rgba(45, 75, 90, 0.22),
+    5px 5px 0px rgba(55, 75, 85, 0.18);
 }
 
 #HomePageXButton {
@@ -397,12 +403,10 @@ button{
   background: none;
 
   font-family: "VT323", monospace;
-  font-size: 26px;
+  font-size: 30px;
   color: red;
-
   cursor: pointer;
-
-    margin-left: 8.25rem;
+  margin-left: 8.25rem;
     
 }
 
@@ -414,9 +418,8 @@ button{
     width: 750px;
     max-width: 100%;
     box-sizing: border-box;
+    background-color: #d8e5ed;
 }
-
-/* date and next month button */
 
 .dateButton {
     display: flex;
@@ -427,7 +430,7 @@ button{
 
 #date {
     font-size: 24px;
-    color: white;
+    color: #26343d;
 }
 
 #NextMonthButton {
@@ -468,7 +471,7 @@ button{
 
 .stat p {
     font-size: 20px;
-    color: white;
+    color: #26343d;
     margin-bottom: 4px;
 }
 
@@ -549,7 +552,7 @@ button{
 
 .intelligence-container p {
     font-size: 18px;
-    color: white;
+    color: #26343d;
     text-align: center;
 }
 
@@ -561,11 +564,14 @@ button{
     align-items: center;
 }
 
-.energy-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
+.energy-container p {
+    font-size: 18px;
+    color: #26343d;
+    text-align: center;
+}
+
+.stats-right .energy-container p {
+    color: #26343d !important;
 }
 
 .lightning-bolt {
@@ -611,11 +617,12 @@ button{
   display: flex;
   flex-direction: column;
   width: 100%;
+  gap: 10px;
 }
 
 .sidebar-button {
-  width: 100%;
-  height: 100px;
+  width: 95%;
+  height: 50px;
 
   background-color: #dceaf1;
   color: #26343d;
