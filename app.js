@@ -641,14 +641,14 @@ function openInventory() {
 
 function closeInventory() {
     document.getElementById("SidePartFrame2")
-        .classList.remove("open");
+        inventory.classList.remove("open");
 }
 
 // Open jobs popup
 
 function openJobs() {
     document.getElementById("JobsPopup")
-        .classList.remove("hidden");
+        document.getElementById("JobsPopup").classList.remove("hidden");
 
     updateJobScreen();
 }
@@ -657,7 +657,7 @@ function openJobs() {
 
 function closeJobs() {
     document.getElementById("JobsPopup")
-        .classList.add("hidden");
+    document.getElementById("JobsPopup").classList.add("hidden");
 }
 
 // Randomly select a job
