@@ -1,7 +1,9 @@
-
-
 let curpet = JSON.parse(localStorage.getItem("CurrentPet")) ?? null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
+
+if (!curpet){
+  HomePageBool = false;
+}
 
  // Initialize pet stats
 let health = 100;
@@ -22,6 +24,26 @@ let moodDec = 1;
 let energyDec = 1;
 let goodEventChance = 0;
 let badEventChance = 0;
+
+// Array containing the available jobs
+
+const jobs = [
+    { name: "Pet Store Assistant", pay: 15, hours: 20 },
+    { name: "Grocery Clerk", pay: 14, hours: 25 },
+    { name: "Dog Walker", pay: 18, hours: 15 },
+    { name: "Barista", pay: 16, hours: 20 },
+    { name: "Cashier", pay: 14, hours: 25 },
+    { name: "Delivery Driver", pay: 19, hours: 20 },
+    { name: "Receptionist", pay: 17, hours: 25 },
+    { name: "Office Assistant", pay: 18, hours: 30 },
+    { name: "Veterinary Assistant", pay: 20, hours: 25 },
+    { name: "Pet Groomer", pay: 21, hours: 30 }
+];
+
+// Store the selected job
+
+let currentJob = null;
+
 
 // Starting date
 let month = 0;
@@ -109,11 +131,10 @@ const HomePagehtml = `
           </div>
         </div>
 
-            <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">Pet</h1>
+            <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">${curpet}</h1>
 
-            <img src="assets/images/nick.jpeg"
-                 alt="Pet"
-                 style="height: 30%; width: 20%; margin-bottom: 1rem;">
+            <img id="imagepet" src=${imagesetter(curpet)}
+                 alt="Pet">
 
             <div id="StatsContainer">
 
@@ -199,7 +220,125 @@ const HomePagehtml = `
 
             <!-- BARS END HERE -->
 
-            <div id="SidePartFrame2" style="grid-column: 3;"></div>
+            <div id="JobsPopup" class="hidden">
+
+              <div class="jobs-popup-content">
+
+                  <button id="JobsXButton" onclick="closeJobs()">X</button>
+
+                  <h1 class="jobs-heading">Jobs</h1>
+
+                  <section id="job-selection" class="job-screen">
+
+                      <div class="job-container">
+
+                          <h2>Job Chosen</h2>
+
+                          <div id="random-job-name">
+                              No job selected
+                          </div>
+
+                          <button id="find-job" onclick="findJob()">
+                              Find a Job
+                          </button>
+
+                      </div>
+
+                  </section>
+
+                  <section id="job-details" class="job-screen hidden">
+
+                      <div class="job-details-container">
+
+                          <div class="job-title">
+
+                              <h2 id="selected-job-name">Job Name</h2>
+
+                              <p id="selected-job-pay">$0/month</p>
+
+                              <p id="selected-job-hours">0 hours per week</p>
+
+                          </div>
+
+                          <div class="job-actions">
+
+                              <button id="extra-hours">Extra Hours</button>
+
+                              <button id="request-raise">Raise</button>
+
+                              <button id="request-promotion">Promotion</button>
+
+                              <button id="quit-job" onclick="quitJob()">Quit</button>
+
+                          </div>
+
+                          <p id="job-message"></p>
+
+                      </div>
+
+                  </section>
+
+              </div>
+
+          </div>
+
+
+            <div id="SidePartFrame2">
+              <button id="InventoryXButton" onclick="closeInventory()">X</button>
+              <h2>Inventory</h2>
+
+              <div class="inventory-grid">
+
+                  <div class="inventory-item">
+                      <span>💧</span>
+                      <p>Water</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🥛</span>
+                      <p>Milk</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🐟</span>
+                      <p>Food</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧼</span>
+                      <p>Soap</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧶</span>
+                      <p>Yarn</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧸</span>
+                      <p>Toy</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>💊</span>
+                      <p>Medicine</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>📚</span>
+                      <p>Book</p>
+                      <p>x0</p>
+                  </div>
+
+              </div>
+          </div>
 
         </div>
 
@@ -306,13 +445,246 @@ async function Homepagestart(petname) {
 
   curpet = petname;
   await bg();
-  document.body.innerHTML = HomePagehtml;
+  document.body.innerHTML = `<div id="bgthing"></div>
+
+    <section id="MainBoxxy">
+
+        <div id="MainPartFrame" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+        <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
+
+        <!--side bar -->
+        <div id="SidePartFrame" style="grid-column: 1;">
+          <button id="HomePageXButton" onclick="toggleSidePart()" disabled>X</button>
+          <div class="sidebar-menu">
+            <button id="homeMenuButton" class="sidebar-button" onclick="goHome()">Home</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openInventory()">Inventory</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openJobs()">Jobs</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openShop()">Shop</button>
+            <button class="sidebar-button" onclick="selectMenu(this); openSettings()">Settings</button>
+          </div>
+        </div>
+
+            <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">${curpet}</h1>
+
+            <img id="imagepet" src=${imagesetter(curpet)}
+                 alt="Pet">
+
+            <div id="StatsContainer">
+
+            <div class="dateButton">
+                <p id="date">December 2026</p>
+                <button id="NextMonthButton" onclick="nextMonth()">Next Month</button>
+            </div>
+
+                <div class="stats-layout">
+
+    <!-- left side: intelligence -->
+
+    <div class="stats-intelligence">
+        <div class="intelligence-container">
+
+            <div class="intelligence-bar">
+                <div id="intelligenceFill"></div>
+            </div>
+
+            <p>Intelligence: <span id="intelligenceText">50</span>%</p>
+
+        </div>
+    </div>
+
+    <!-- middle: main stats -->
+
+    <div class="stats-left">
+
+        <div class="stat">
+            <p>Health: <span id="healthText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="healthFill"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <p>Thirst: <span id="thirstText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="thirstFill"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <p>Hunger: <span id="hungerText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="hungerFill"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <p>Hygiene: <span id="hygieneText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="hygieneFill"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            <p>Mood: <span id="moodText">100</span>%</p>
+            <div class="bar">
+                <div class="fill" id="moodFill"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- right side: energy -->
+
+    <div class="stats-right">
+        <div class="energy-container">
+
+            <div class="lightning-bolt">
+                <div class="lightning-fill" id="energyFill"></div>
+            </div>
+
+            <p>Energy: <span id="energyText">100</span>%</p>
+
+        </div>
+    </div>
+
+</div>
+
+            </div>
+
+            <!-- BARS END HERE -->
+
+            <div id="JobsPopup" class="hidden">
+
+              <div class="jobs-popup-content">
+
+                  <button id="JobsXButton" onclick="closeJobs()">X</button>
+
+                  <h1 class="jobs-heading">Jobs</h1>
+
+                  <section id="job-selection" class="job-screen">
+
+                      <div class="job-container">
+
+                          <h2>Job Chosen</h2>
+
+                          <div id="random-job-name">
+                              No job selected
+                          </div>
+
+                          <button id="find-job" onclick="findJob()">
+                              Find a Job
+                          </button>
+
+                      </div>
+
+                  </section>
+
+                  <section id="job-details" class="job-screen hidden">
+
+                      <div class="job-details-container">
+
+                          <div class="job-title">
+
+                              <h2 id="selected-job-name">Job Name</h2>
+
+                              <p id="selected-job-pay">$0/month</p>
+
+                              <p id="selected-job-hours">0 hours per week</p>
+
+                          </div>
+
+                          <div class="job-actions">
+
+                              <button id="extra-hours">Extra Hours</button>
+
+                              <button id="request-raise">Raise</button>
+
+                              <button id="request-promotion">Promotion</button>
+
+                              <button id="quit-job" onclick="quitJob()">Quit</button>
+
+                          </div>
+
+                          <p id="job-message"></p>
+
+                      </div>
+
+                  </section>
+
+              </div>
+
+          </div>
+
+
+            <div id="SidePartFrame2">
+              <button id="InventoryXButton" onclick="closeInventory()">X</button>
+              <h2>Inventory</h2>
+
+              <div class="inventory-grid">
+
+                  <div class="inventory-item">
+                      <span>💧</span>
+                      <p>Water</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🥛</span>
+                      <p>Milk</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🐟</span>
+                      <p>Food</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧼</span>
+                      <p>Soap</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧶</span>
+                      <p>Yarn</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>🧸</span>
+                      <p>Toy</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>💊</span>
+                      <p>Medicine</p>
+                      <p>x0</p>
+                  </div>
+
+                  <div class="inventory-item">
+                      <span>📚</span>
+                      <p>Book</p>
+                      <p>x0</p>
+                  </div>
+
+              </div>
+          </div>
+
+        </div>
+
+    </section>
+`;
   
   HomePageBool = true;
   localStorage.setItem("HomePageBool", JSON.stringify(true));
+  localStorage.setItem("CurrentPet", JSON.stringify(curpet));
 
   await bg2();
 }
+
 // The following code makes the hambuger menu work once it is given items
 function toggleMenu() {
   var menu = document.getElementById("menuItems");
@@ -377,6 +749,51 @@ function toggleSidePart() {
       button2.disabled = false;
     }, 500);
   }
+}
+
+function openInventory() {
+    const inventory = document.getElementById("SidePartFrame2");
+
+    inventory.classList.toggle("open");
+}
+
+function closeInventory() {
+    document.getElementById("SidePartFrame2")
+        inventory.classList.remove("open");
+}
+
+// Open jobs popup
+
+function openJobs() {
+    document.getElementById("JobsPopup")
+        document.getElementById("JobsPopup").classList.remove("hidden");
+
+    updateJobScreen();
+}
+
+// Close jobs popup
+
+function closeJobs() {
+    document.getElementById("JobsPopup")
+    document.getElementById("JobsPopup").classList.add("hidden");
+}
+
+// Randomly select a job
+
+function findJob() {
+    const randomIndex = Math.floor(Math.random() * jobs.length);
+
+    currentJob = jobs[randomIndex];
+
+    updateJobScreen();
+}
+
+// Quit current job
+
+function quitJob() {
+    currentJob = null;
+
+    updateJobScreen();
 }
 
 // good event function
@@ -523,6 +940,43 @@ function updateStats() {
   document.getElementById("intelligenceFill").style.height = intelligence + "%";
   document.getElementById("intelligenceText").textContent = intelligence.toFixed(0);
 }
+
+// Update job information
+
+function updateJobScreen() {
+    const jobSelection = document.getElementById("job-selection");
+    const jobDetails = document.getElementById("job-details");
+
+    const randomJobName = document.getElementById("random-job-name");
+
+    const selectedJobName = document.getElementById("selected-job-name");
+    const selectedJobPay = document.getElementById("selected-job-pay");
+    const selectedJobHours = document.getElementById("selected-job-hours");
+
+    if (currentJob === null) {
+
+        randomJobName.textContent = "No job selected";
+
+        jobDetails.classList.add("hidden");
+        jobSelection.classList.remove("hidden");
+
+    } else {
+
+        randomJobName.textContent = currentJob.name;
+
+        selectedJobName.textContent = currentJob.name;
+
+        selectedJobPay.textContent = "$" + currentJob.pay + "/month";
+
+        selectedJobHours.textContent =
+            currentJob.hours + " hours per week";
+
+        jobSelection.classList.add("hidden");
+        jobDetails.classList.remove("hidden");
+
+    }
+}
+
 
 // Moves the game forward one month
 function nextMonth() {
