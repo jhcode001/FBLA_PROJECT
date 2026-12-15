@@ -329,6 +329,10 @@ img {
   object-fit: cover;
 }
 
+button{
+  user-select: none;
+}
+
 #MainBoxxy {
   width: 90rem;
   height: 100vh;
@@ -359,11 +363,11 @@ img {
 #SidePartFrame2 {
   background-color: #344b57;
   height: 100vh;
-  width: 20vh;
+  width: 50vh;
   border: 2px ridge black;
   position: absolute;
-  margin-left: 110rem;
-  opacity: 1;
+  margin-left: 140rem;
+  opacity: 0;
 }
 
 #HomePageButton {
@@ -398,7 +402,8 @@ img {
 
   cursor: pointer;
 
-  margin-left: 8.25rem;
+    margin-left: 8.25rem;
+    
 }
 
 /* main stats background */

@@ -1,4 +1,6 @@
-let curpet = null;
+
+
+let curpet = JSON.parse(localStorage.getItem("CurrentPet")) ?? null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
  // Initialize pet stats
@@ -83,7 +85,7 @@ const secondadditionaryhtml = `<div id="bgthing"></div>
         <div class="game-icon life-icon">
             <img src="assets/icons/orangeCat.png" alt="Orange Cat">
         </div>
-        <button class="life-button" onclick="Homepagestart('Evil-Cat')">SELECT</button>
+        <button class="life-button" onclick="Homepagestart('Evil Cat')">SELECT</button>
     </div>
 </div>`;
 
@@ -275,12 +277,24 @@ async function startGame(event) {
 
 async function HomePageSkip() {
   if (HomePageBool == true) {
-    setTimeout(() => {
       document.body.innerHTML = HomePagehtml;
-    }, 1000);
   } else {
     document.body.innerHTML = firsthtml;
   }
+}
+
+function imagesetter(petname){
+    if (petname){
+        if (petname == "Nyan"){
+            return "assets/icons/calicoCat.png";
+        } else if (petname == "Mochi"){
+            return "assets/icons/tuxedoCat.png";
+        } else if (petname == "Evil Cat"){
+            return "assets/icons/orangeCat.png";
+        } else {
+           return "assets/images/nick.jpeg";
+        }
+    }
 }
 
 async function Homepagestart(petname) {
