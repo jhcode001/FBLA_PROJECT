@@ -115,9 +115,8 @@ const HomePagehtml = `
 
             <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">${curpet}</h1>
 
-            <img src=${imagesetter(curpet)}
-                 alt="Pet"
-                 style="height: 30%; width: 20%; margin-bottom: 1rem;">
+            <img id="imagepet" src=${imagesetter(curpet)}
+                 alt="Pet">
 
             <div id="StatsContainer">
 
@@ -331,9 +330,8 @@ async function Homepagestart(petname) {
 
             <h1 style="color: black; font-size: 40px; margin-bottom: 2rem;">${curpet}</h1>
 
-            <img src=${imagesetter(curpet)}
-                 alt="Pet"
-                 style="height: 30%; width: 20%; margin-bottom: 1rem;">
+            <img id="imagepet" src=${imagesetter(curpet)}
+                 alt="Pet">
 
             <div id="StatsContainer">
 

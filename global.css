@@ -406,6 +406,13 @@ button{
     
 }
 
+#imagepet{
+  height: 30%;
+  width: 20%; 
+  margin-bottom: 1rem;
+  object-fit: contain;
+}
+
 /* main stats background */
 
 #StatsContainer {
