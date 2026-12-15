@@ -28,16 +28,25 @@ let badEventChance = 0;
 // Array containing the available jobs
 
 const jobs = [
-    { name: "Pet Store Assistant", pay: 15, hours: 20 },
-    { name: "Grocery Clerk", pay: 14, hours: 25 },
-    { name: "Dog Walker", pay: 18, hours: 15 },
-    { name: "Barista", pay: 16, hours: 20 },
-    { name: "Cashier", pay: 14, hours: 25 },
-    { name: "Delivery Driver", pay: 19, hours: 20 },
-    { name: "Receptionist", pay: 17, hours: 25 },
-    { name: "Office Assistant", pay: 18, hours: 30 },
-    { name: "Veterinary Assistant", pay: 20, hours: 25 },
-    { name: "Pet Groomer", pay: 21, hours: 30 }
+    { name: "Pet Store Assistant", hours: 60, salary: 40, level: 2 },
+    { name: "Grocery Clerk", hours: 80, salary: 55, level: 5 },
+    { name: "Dog Walker", hours: 40, salary: 30, level: 1 },
+    { name: "Barista", hours: 100, salary: 65, level: 7 },
+    { name: "Cashier", hours: 80, salary: 50, level: 3 },
+    { name: "Delivery Driver", hours: 120, salary: 95, level: 15 },
+    { name: "Receptionist", hours: 120, salary: 120, level: 20 },
+    { name: "Office Assistant", hours: 140, salary: 135, level: 23 },
+    { name: "Veterinary Assistant", hours: 160, salary: 180, level: 35 },
+    { name: "Pet Groomer", hours: 140, salary: 165, level: 30 },
+    { name: "Content Creator", hours: 180, salary: { min: 20, max: 500 }, level: 60 },
+    { name: "Lifeguard", hours: 120, salary: 110, level: 18 },
+    { name: "Barber", hours: 140, salary: 200, level: 40 },
+    { name: "Valet", hours: 100, salary: 85, level: 12 },
+    { name: "Pizza Delivery", hours: 100, salary: 75, level: 9 },
+    { name: "Photographer", hours: 120, salary: 225, level: 45 },
+    { name: "Garbage Collector", hours: 160, salary: 150, level: 26 },
+    { name: "Personal Trainer", hours: 140, salary: 250, level: 50 },
+    { name: "Pediatrician", hours: 200, salary: 400, level: 75 }
 ];
 
 // Store the selected job
