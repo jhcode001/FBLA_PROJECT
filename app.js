@@ -1082,8 +1082,8 @@ function calculateMonthlyIncome() {
         ((normalPay + overtimePay) * goldBonus).toFixed(2)
     );
 }
-
-function updateJobMonth() {
+//original function
+/* function updateJobMonth() {
 
     monthlyIncome = calculateMonthlyIncome();
 
@@ -1110,7 +1110,40 @@ function updateJobMonth() {
 
     updateJobScreen();
 
+} */
+//test function
+function updateJobMonth() {
+
+    // Only pay the player if they have a job.
+    if (currentJob !== null) {
+
+        // Calculate paycheck and round it to a whole number.
+        monthlyIncome = Math.round(calculateMonthlyIncome());
+
+        // Award the gold.
+        if (monthlyIncome > 0) {
+            window.GameGold.add(monthlyIncome);
+        }
+
+        updateGoldDisplay();
+
+        monthsWorked++;
+
+        console.log("Monthly Paycheck: $" + monthlyIncome);
+        console.log("Total Gold: " + window.GameGold.getBalance());
+        console.log("Months worked: " + monthsWorked);
+    }
+
+    // Reset monthly limits.
+    askedForRaise = false;
+    askedForPromotion = false;
+    extraHours = 0;
+
+    document.getElementById("job-message").textContent = "";
+
+    updateJobScreen();
 }
+
 
 /* end of job functions */
 
