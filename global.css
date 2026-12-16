@@ -440,6 +440,24 @@ img {
     background-color: #b8d1dc;
 }
 
+#GoldDisplay {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+
+    background-color: #344b57;
+    border: 3px solid #26343d;
+    border-radius: 6px;
+
+    padding: 10px 20px;
+
+    font-family: "VT323", monospace;
+    font-size: 26px;
+    color: gold;
+
+    z-index: 101;
+}
+
 #HomePageButton {
     position: fixed;
     top: 10px;
