@@ -963,7 +963,6 @@ img {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-
 #GameOverScreen {
     position: fixed;
     top: 0;
@@ -1001,15 +1000,16 @@ img {
 }
 
 #GameOverText h1 {
-    font-size: 100px;
+    padding-top: 50px;
+    font-size: 155px;
     opacity: 0;
-    color: white;
     animation: fadeIn 3s forwards;
+    color: white;
 }
 
 #NextText {
-    font-size: 30px;
-    color: white;
+    font-size: 132px;
+    color: rgba(255, 255, 255, 0.514);
     opacity: 0;
 }
 

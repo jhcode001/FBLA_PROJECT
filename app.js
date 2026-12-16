@@ -1676,27 +1676,27 @@ function nextMonth() {
   document.getElementById("date").textContent = months[month] + " " + year;
 
   // Game over
-  if (thirst === 0) {
+  // Game over
+if (thirst === 0) {
     health = Math.max(0, health - 15);
-  }
+}
 
-  if (hunger === 0) {
+if (hunger === 0) {
     health = Math.max(0, health - 10);
-  }
+}
 
-  if (health === 0) {
-    console.log("gameover");
-  }
-  // GAME OVER
-  if (health === 0) {
-    document.body.innerHTML = `
+// UPDATE ALL THE BARS
+updateStats();
+
+if (health === 0) {
+     document.body.innerHTML = `
         <div id="GameOverScreen">
 
             <img src="assets/images/scaryCat (1).png" id="GameOverImage">
 
             <div id="GameOverText">
                 <h1>GAME OVER</h1>
-                <p id="NextText">N̾҉E̶̛V̴͐E̸͖̔R̴ LͅEͭT҉ Y̯O̹UR̴̼ PE̺ͪT̲ͨ D̶IR͚͐!ͅ!̳̍!̴̛̪</p>
+                <p id="NextText">N̢̡̧̛͙̘̪̺̯̗̦̩̗̘͉͙͎̟ͮͧ́͂̏̀́͋͛̿ͨ͂̍̕͞͠ͅe̘̼͈̝̺̩͍͔̬͇̣̞͗͒̄̊̍͛͋̍̐ͮ̊̍͐̇͢͟͠v̱͓͚̮̟̟̊̓̏̈́̅͌͟e̯̐̐_̨̢̛̭̦̰̩͖͖͈̠͖͚̻̪̐̏ͦ̏̃͒͛ͯ͆͛̾̏͆̚͝͡r͓̳̖͇͓̰̹̟̗̒̅̆̽̒̍̓ͮͧ͛͗ͬͯ̓̓̓ͭ̔̓͢͝͡͞ ĺ͍̱̰̺̘̠̥̃̉̈͑ͫ͜ė̸̡̨̦͕̤͉̻̝̗̤̞ͭ̇̽̽ͦ͑ͮͮ̍ͦ͋ͥ̔̌͘͝t͈ͨ̊̕͠ y̬̗̹͕͔̾̀̽o̶̧̹̱̝̩̓̚̚ͅű̹̣͉ŗ̷ͫ͆ͮ_̧̛̦̭̙̙ͤ̋͗ͦͫͨͫͩͦͨͩ̑͠͞_ p̣͚̌͂̂ͮe̸̻̬͎͊̃ͮt̻̎̀̚ d̟̰̆ͭ̈_̸̢̩̥̹̬̯̤̼̟͉̤͍ͣͨ̇͌̒̀̋͌̏ͨ͗̿̑̇͌ͮ̕͘̕͟ì̸̤̼̖̥̙͑̓̈͌̎̔̊͟͠ę̡̛̛̩̬̳̞̞̖̲̮̪̖̖͇͇̜̺͍̖̯̝̬̐̌̽̋́̈́̇̔͊̂̓͂́̏́̅̽̄̕̕͜͟͠</p>
             </div>
 
         </div>
