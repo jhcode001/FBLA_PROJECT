@@ -767,15 +767,14 @@ function openInventory() {
 }
 
 function closeInventory() {
-    document.getElementById("SidePartFrame2")
-        inventory.classList.remove("open");
+    document.getElementById("SidePartFrame2").classList.remove("open");
 }
 
 // Open jobs popup
 
 function openJobs() {
     document.getElementById("JobsPopup")
-        document.getElementById("JobsPopup").classList.remove("hidden");
+    document.getElementById("JobsPopup").classList.remove("hidden");
 
     updateJobScreen();
 }
@@ -975,7 +974,7 @@ function updateJobScreen() {
 
         selectedJobName.textContent = currentJob.name;
 
-        selectedJobPay.textContent = "$" + currentJob.pay + "/month";
+        selectedJobPay.textContent = "$" + currentJob.salary + "/month";
 
         selectedJobHours.textContent =
             currentJob.hours + " hours per week";
