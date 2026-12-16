@@ -1,11 +1,11 @@
 let curpet = JSON.parse(localStorage.getItem("CurrentPet")) ?? null;
 let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
 
-if (!curpet){
+if (!curpet) {
   HomePageBool = false;
 }
 
- // Initialize pet stats
+// Initialize pet stats
 let health = 100;
 let thirst = 100;
 let hunger = 100;
@@ -25,8 +25,8 @@ let energyDec = 1;
 let goodEventChance = 0;
 let badEventChance = 0;
 
-// shop
-const shopItems = [
+// shop(main)
+/* const shopItems = [
     { name: "Basic Food", price: 10, emoji: "🐟" },
     { name: "Fresh Water", price: 8, emoji: "💧" },
     { name: "Cat Toy", price: 25, emoji: "🧸" },
@@ -35,30 +35,240 @@ const shopItems = [
     { name: "Treat Pack", price: 15, emoji: "🦴" },
     { name: "Comfy Bed", price: 50, emoji: "🐈" },
     { name: "Scratch Post", price: 45, emoji: "🪵" }
+]; */
+
+// Items available in the shop and their effects on the cat.
+//test shop for inventory
+const shopItems = [
+  {
+    id: "food",
+    name: "Basic Food",
+    price: 10,
+    emoji: "🐟",
+    effect: { hunger: 25 },
+  },
+  {
+    id: "water",
+    name: "Fresh Water",
+    price: 8,
+    emoji: "💧",
+    effect: { thirst: 25 },
+  },
+  {
+    id: "toy",
+    name: "Cat Toy",
+    price: 25,
+    emoji: "🧸",
+    effect: { mood: 20 },
+  },
+  {
+    id: "blanket",
+    name: "Soft Blanket",
+    price: 35,
+    emoji: "🛏️",
+    effect: { energy: 15 },
+  },
+  {
+    id: "brush",
+    name: "Grooming Brush",
+    price: 20,
+    emoji: "🪮",
+    effect: { hygiene: 25 },
+  },
+  {
+    id: "treat",
+    name: "Treat Pack",
+    price: 15,
+    emoji: "🦴",
+    effect: { hunger: 10, mood: 10 },
+  },
+  {
+    id: "bed",
+    name: "Comfy Bed",
+    price: 50,
+    emoji: "🐈",
+    effect: { energy: 30 },
+  },
+  {
+    id: "scratch",
+    name: "Scratch Post",
+    price: 45,
+    emoji: "🪵",
+    effect: { mood: 15 },
+  },
+  {
+    id: "medicine",
+    name: "Medicine",
+    price: 30,
+    emoji: "💊",
+    effect: { health: 25 }
+  }
 ];
+//shop inventory test
+// The key used to save the player's inventory.
+const inventoryKey = "PlayerInventory";
+
+// Load the saved inventory.
+function loadInventory() {
+    const savedInventory = localStorage.getItem(inventoryKey);
+
+    if (savedInventory === null) {
+        return {};
+    }
+
+    try {
+        const inventory = JSON.parse(savedInventory);
+
+        if (inventory && typeof inventory === "object" && !Array.isArray(inventory)) {
+            return inventory;
+        }
+    } catch (error) {
+        console.error("Could not load inventory:", error);
+    }
+
+    return {};
+}
+
+// The player's inventory.
+let playerInventory = loadInventory();
+
+// Save the inventory.
+function saveInventory() {
+    localStorage.setItem(inventoryKey, JSON.stringify(playerInventory));
+}
+
+// Add an item to the inventory.
+function addInventoryItem(itemId) {
+    if (!shopItems.some(item => item.id === itemId)) {
+        return false;
+    }
+
+    playerInventory[itemId] = (playerInventory[itemId] || 0) + 1;
+
+    saveInventory();
+    updateInventoryDisplay();
+
+    return true;
+}
+
+// Display the player's inventory.
+function updateInventoryDisplay() {
+    const inventoryGrid = document.getElementById("inventoryGrid");
+
+    if (!inventoryGrid) return;
+
+    let inventoryHTML = "";
+
+    shopItems.forEach(item => {
+        const quantity = playerInventory[item.id] || 0;
+
+        inventoryHTML += `
+            <div class="inventory-item">
+                <span>${item.emoji}</span>
+                <p>${item.name}</p>
+                <p>x${quantity}</p>
+
+                <button
+                    onclick="useInventoryItem('${item.id}')"
+                    ${quantity <= 0 ? "disabled" : ""}
+                >
+                    Use
+                </button>
+            </div>
+        `;
+    });
+
+    inventoryGrid.innerHTML = inventoryHTML;
+}
+
+// Use an item from the inventory on the cat.
+function useInventoryItem(itemId) {
+    const item = shopItems.find(item => item.id === itemId);
+
+    if (!item) return;
+
+    // Check if the player owns the item.
+    if (!playerInventory[itemId] || playerInventory[itemId] <= 0) {
+        showGameMessage("You don't have this item!", "⚠️");
+        return;
+    }
+
+    // Apply the item's effects to the cat.
+    for (const stat in item.effect) {
+
+        // Increase the stat without exceeding 100.
+        if (stat === "health") {
+            health = Math.min(100, health + item.effect[stat]);
+        }
+
+        if (stat === "thirst") {
+            thirst = Math.min(100, thirst + item.effect[stat]);
+        }
+
+        if (stat === "hunger") {
+            hunger = Math.min(100, hunger + item.effect[stat]);
+        }
+
+        if (stat === "hygiene") {
+            hygiene = Math.min(100, hygiene + item.effect[stat]);
+        }
+
+        if (stat === "mood") {
+            mood = Math.min(100, mood + item.effect[stat]);
+        }
+
+        if (stat === "energy") {
+            energy = Math.min(100, energy + item.effect[stat]);
+        }
+
+        if (stat === "intelligence") {
+            intelligence = Math.min(100, intelligence + item.effect[stat]);
+        }
+    }
+
+    // Remove one item from the inventory.
+    playerInventory[itemId]--;
+
+    // Save the updated inventory.
+    saveInventory();
+
+    // Refresh the cat's stats and inventory.
+    updateStats();
+    updateInventoryDisplay();
+
+   showGameMessage("Your cat enjoyed the " + item.name + "!", item.emoji);
+}
+
+
+
 
 // Array containing the available jobs
 
 const jobs = [
-    { name: "Pet Store Assistant", hours: 60, salary: 40, level: 2 },
-    { name: "Grocery Clerk", hours: 80, salary: 55, level: 5 },
-    { name: "Dog Walker", hours: 40, salary: 30, level: 1 },
-    { name: "Barista", hours: 100, salary: 65, level: 7 },
-    { name: "Cashier", hours: 80, salary: 50, level: 3 },
-    { name: "Delivery Driver", hours: 120, salary: 95, level: 15 },
-    { name: "Receptionist", hours: 120, salary: 120, level: 20 },
-    { name: "Office Assistant", hours: 140, salary: 135, level: 23 },
-    { name: "Veterinary Assistant", hours: 160, salary: 180, level: 35 },
-    { name: "Pet Groomer", hours: 140, salary: 165, level: 30 },
-    { name: "Content Creator", hours: 180, salary: { min: 20, max: 500 }, level: 60 },
-    { name: "Lifeguard", hours: 120, salary: 110, level: 18 },
-    { name: "Barber", hours: 140, salary: 200, level: 40 },
-    { name: "Valet", hours: 100, salary: 85, level: 12 },
-    { name: "Pizza Delivery", hours: 100, salary: 75, level: 9 },
-    { name: "Photographer", hours: 120, salary: 225, level: 45 },
-    { name: "Garbage Collector", hours: 160, salary: 150, level: 26 },
-    { name: "Personal Trainer", hours: 140, salary: 250, level: 50 },
-    { name: "Pediatrician", hours: 200, salary: 400, level: 75 }
+  { name: "Pet Store Assistant", hours: 60, salary: 40, level: 2 },
+  { name: "Grocery Clerk", hours: 80, salary: 55, level: 5 },
+  { name: "Dog Walker", hours: 40, salary: 30, level: 1 },
+  { name: "Barista", hours: 100, salary: 65, level: 7 },
+  { name: "Cashier", hours: 80, salary: 50, level: 3 },
+  { name: "Delivery Driver", hours: 120, salary: 95, level: 15 },
+  { name: "Receptionist", hours: 120, salary: 120, level: 20 },
+  { name: "Office Assistant", hours: 140, salary: 135, level: 23 },
+  { name: "Veterinary Assistant", hours: 160, salary: 180, level: 35 },
+  { name: "Pet Groomer", hours: 140, salary: 165, level: 30 },
+  {
+    name: "Content Creator",
+    hours: 180,
+    salary: { min: 20, max: 500 },
+    level: 60,
+  },
+  { name: "Lifeguard", hours: 120, salary: 110, level: 18 },
+  { name: "Barber", hours: 140, salary: 200, level: 40 },
+  { name: "Valet", hours: 100, salary: 85, level: 12 },
+  { name: "Pizza Delivery", hours: 100, salary: 75, level: 9 },
+  { name: "Photographer", hours: 120, salary: 225, level: 45 },
+  { name: "Garbage Collector", hours: 160, salary: 150, level: 26 },
+  { name: "Personal Trainer", hours: 140, salary: 250, level: 50 },
+  { name: "Pediatrician", hours: 200, salary: 400, level: 75 },
 ];
 
 // Store the selected job
@@ -71,7 +281,6 @@ let askedForRaise = false;
 let askedForPromotion = false;
 let extraHours = 0;
 let monthlyIncome = 0;
-
 
 // Starting date
 let month = 0;
@@ -326,61 +535,11 @@ const HomePagehtml = () => `
 
           </div>
 
-
             <div id="SidePartFrame2">
               <button id="InventoryXButton" onclick="closeInventory()">X</button>
               <h2>Inventory</h2>
-
-              <div class="inventory-grid">
-
-                  <div class="inventory-item">
-                      <span>💧</span>
-                      <p>Water</p>
-                      <p>x0</p>
-                  </div>
-
-                  <div class="inventory-item">
-                      <span>🥛</span>
-                      <p>Milk</p>
-                      <p>x0</p>
-                  </div>
-
-                  <div class="inventory-item">
-                      <span>🐟</span>
-                      <p>Food</p>
-                      <p>x0</p>
-                  </div>
-
-                  <div class="inventory-item">
-                      <span>🧼</span>
-                      <p>Soap</p>
-                      <p>x0</p>
-                  </div>
-
-                  <div class="inventory-item">
-                      <span>🧶</span>
-                      <p>Yarn</p>
-                      <p>x0</p>
-                  </div>
-
-                  <div class="inventory-item">
-                      <span>🧸</span>
-                      <p>Toy</p>
-                      <p>x0</p>
-                  </div>
-
-                  <div class="inventory-item">
-                      <span>💊</span>
-                      <p>Medicine</p>
-                      <p>x0</p>
-                  </div>
-
-                  <div class="inventory-item">
-                      <span>📚</span>
-                      <p>Book</p>
-                      <p>x0</p>
-                  </div>
-
+              
+              <div class="inventory-grid" id="inventoryGrid">
               </div>
           </div>
 
@@ -390,11 +549,11 @@ const HomePagehtml = () => `
 `;
 
 function updateGoldDisplay() {
-    const goldAmount = document.getElementById("goldAmount");
+  const goldAmount = document.getElementById("goldAmount");
 
-    if (goldAmount && window.GameGold) {
-        goldAmount.textContent = window.GameGold.getBalance().toFixed(2);
-    }
+  if (goldAmount && window.GameGold) {
+    goldAmount.textContent = window.GameGold.getBalance().toFixed(2);
+  }
 }
 
 function bg() {
@@ -467,54 +626,59 @@ async function startGame(event) {
 }
 
 async function HomePageSkip() {
-    if (HomePageBool === true) {
-        document.body.innerHTML = HomePagehtml();
-
-        updateStats();
-        updateJobScreen();
-        updateGoldDisplay();
-    } else {
-        document.body.innerHTML = firsthtml;
-    }
-}
-
-function imagesetter(petname){
-    if (petname){
-        if (petname == "Nyan"){
-            return "assets/icons/calicoCat.png";
-        } else if (petname == "Mochi"){
-            return "assets/icons/tuxedoCat.png";
-        } else if (petname == "Evil Cat"){
-            return "assets/icons/orangeCat.png";
-        } else {
-           return "assets/images/nick.jpeg";
-        }
-    }
-}
-
-async function Homepagestart(petname) {
-    const buttons = document.body.querySelectorAll("button");
-
-    buttons.forEach((button) => {
-        button.disabled = true;
-    });
-
-    curpet = petname;
-
-    await bg();
-
+  if (HomePageBool === true) {
     document.body.innerHTML = HomePagehtml();
-
-    HomePageBool = true;
-
-    localStorage.setItem("HomePageBool", JSON.stringify(true));
-    localStorage.setItem("CurrentPet", JSON.stringify(curpet));
 
     updateStats();
     updateJobScreen();
     updateGoldDisplay();
+    updateInventoryDisplay();
+  } else {
+    document.body.innerHTML = firsthtml;
+  }
+}
 
-    await bg2();
+function imagesetter(petname) {
+  if (petname) {
+    if (petname == "Nyan") {
+      return "assets/icons/calicoCat.png";
+    } else if (petname == "Mochi") {
+      return "assets/icons/tuxedoCat.png";
+    } else if (petname == "Evil Cat") {
+      return "assets/icons/orangeCat.png";
+    } else {
+      return "assets/images/nick.jpeg";
+    }
+  }
+}
+
+async function Homepagestart(petname) {
+  const buttons = document.body.querySelectorAll("button");
+
+  buttons.forEach((button) => {
+    button.disabled = true;
+  });
+
+  curpet = petname;
+
+  await bg();
+
+  document.body.innerHTML = HomePagehtml();
+
+  HomePageBool = true;
+
+  localStorage.setItem("HomePageBool", JSON.stringify(true));
+  localStorage.setItem("CurrentPet", JSON.stringify(curpet));
+
+  /* updateStats();
+  updateJobScreen();
+  updateGoldDisplay(); */
+  updateStats();
+updateJobScreen();
+updateGoldDisplay();
+updateInventoryDisplay();
+
+  await bg2();
 }
 
 // The following code makes the hambuger menu work once it is given items
@@ -530,22 +694,21 @@ function toggleMenu() {
 // Select a menu item in the sidebar
 
 function selectMenu(button) {
-    document.querySelectorAll(".sidebar-button")
-        .forEach(btn => {
-            btn.classList.remove("active");
-        });
+  document.querySelectorAll(".sidebar-button").forEach((btn) => {
+    btn.classList.remove("active");
+  });
 
-    button.classList.add("active");
+  button.classList.add("active");
 }
 
 // Go to the home button function
 
 function goHome() {
-    HomePageBool = false;
+  HomePageBool = false;
 
-    localStorage.setItem("HomePageBool", JSON.stringify(false));
+  localStorage.setItem("HomePageBool", JSON.stringify(false));
 
-    document.body.innerHTML = firsthtml;
+  document.body.innerHTML = firsthtml;
 }
 
 function toggleSidePart() {
@@ -583,24 +746,31 @@ function toggleSidePart() {
   }
 }
 
+/* function openInventory() {
+  const inventory = document.getElementById("SidePartFrame2");
+
+  inventory.classList.toggle("open");
+} */
 function openInventory() {
     const inventory = document.getElementById("SidePartFrame2");
 
     inventory.classList.toggle("open");
+
+    updateInventoryDisplay();
 }
 
 function closeInventory() {
-    document.getElementById("SidePartFrame2").classList.remove("open");
+  document.getElementById("SidePartFrame2").classList.remove("open");
 }
 
 // Add the Shop's styling
 function addShopStyles() {
-    if (document.getElementById("shopStyles")) return;
+  if (document.getElementById("shopStyles")) return;
 
-    const style = document.createElement("style");
-    style.id = "shopStyles";
+  const style = document.createElement("style");
+  style.id = "shopStyles";
 
-    style.textContent = `
+  style.textContent = `
         #shopPopout {
         position: fixed;
         top: 50%;
@@ -645,32 +815,32 @@ function addShopStyles() {
         }
     `;
 
-    document.head.appendChild(style);
+  document.head.appendChild(style);
 }
 
 // Open the Shop
 function openShop() {
-    const shopHost = document.getElementById("SidePartFrame2");
+  const shopHost = document.getElementById("SidePartFrame2");
 
-    if (!shopHost) return;
+  if (!shopHost) return;
 
-    if (!window.GameGold) {
-        console.error("Gold system was not loaded. Check your script tags.");
-        return;
-    }
+  if (!window.GameGold) {
+    console.error("Gold system was not loaded. Check your script tags.");
+    return;
+  }
 
-    addShopStyles();
+  addShopStyles();
 
-    // Make sure the existing side panel is open
-    shopHost.classList.add("open");
+  // Make sure the existing side panel is open
+  shopHost.classList.add("open");
 
-    // Don't create a second Shop if one is already open
-    if (document.getElementById("shopPopout")) return;
+  // Don't create a second Shop if one is already open
+  if (document.getElementById("shopPopout")) return;
 
-    const shop = document.createElement("section");
-    shop.id = "shopPopout";
+  const shop = document.createElement("section");
+  shop.id = "shopPopout";
 
-    let shopHTML = `
+  let shopHTML = `
         <div id="shopHeader">
             <h2>Shop</h2>
             <button onclick="closeShop()">X</button>
@@ -681,243 +851,277 @@ function openShop() {
         <div id="shopItems">
     `;
 
-    shopItems.forEach((item, index) => {
-        shopHTML += `
+  shopItems.forEach((item, index) => {
+    shopHTML += `
             <div class="shop-item">
                 <h3>${item.emoji} ${item.name}</h3>
                 <p>${item.price} Gold</p>
                 <button onclick="buyShopItem(${index})">Buy</button>
             </div>
         `;
-    });
+  });
 
-    shopHTML += `</div>`;
+  shopHTML += `</div>`;
 
-    shop.innerHTML = shopHTML;
+  shop.innerHTML = shopHTML;
 
-    // Close Inventory if it is currently open
-    document.getElementById("SidePartFrame2").classList.remove("open");
+  // Close Inventory if it is currently open
+  document.getElementById("SidePartFrame2").classList.remove("open");
 
-    // Add Shop directly to the page instead of Inventory
-    document.body.appendChild(shop);
+  // Add Shop directly to the page instead of Inventory
+  document.body.appendChild(shop);
 }
 
 // Close the Shop
 function closeShop() {
-    const shop = document.getElementById("shopPopout");
+  const shop = document.getElementById("shopPopout");
 
-    if (shop) {
-        shop.remove();
-    }
+  if (shop) {
+    shop.remove();
+  }
 
-    document.getElementById("SidePartFrame2").classList.remove("open");
+  document.getElementById("SidePartFrame2").classList.remove("open");
 }
 
 // Buy an item using the existing Gold system
+//main shop function
+/* function buyShopItem(index) {
+  const item = shopItems[index];
+
+  if (!item || !window.GameGold) return;
+
+  if (window.GameGold.spend(item.price)) {
+    updateShopGoldDisplay();
+    updateGoldDisplay();
+    alert("You bought " + item.name + "!");
+  } else {
+    alert("You don't have enough gold!");
+  }
+} */
+//test function
+// Buy an item and add it to the inventory.
 function buyShopItem(index) {
     const item = shopItems[index];
 
     if (!item || !window.GameGold) return;
 
+    // Check and spend the player's gold.
     if (window.GameGold.spend(item.price)) {
+
+        // Add the purchased item to the inventory.
+        addInventoryItem(item.id);
+
+        // Refresh the gold displays.
         updateShopGoldDisplay();
         updateGoldDisplay();
-        alert("You bought " + item.name + "!");
+
+        showGameMessage("You bought " + item.name + "!", item.emoji);
+
     } else {
-        alert("You don't have enough gold!");
+        showGameMessage("Not enough gold!", "💰");
     }
 }
+//test for game popup message
+let gameMessageTimeout;
+
+function showGameMessage(message, emoji = "✨") {
+    let popup = document.getElementById("gameMessage");
+
+    // Create the popup if it does not exist yet.
+    if (!popup) {
+        popup = document.createElement("div");
+        popup.id = "gameMessage";
+
+        const icon = document.createElement("span");
+        icon.className = "game-message-emoji";
+
+        const text = document.createElement("span");
+        text.className = "game-message-text";
+
+        popup.appendChild(icon);
+        popup.appendChild(text);
+        document.body.appendChild(popup);
+    }
+
+    // Update the popup message.
+    popup.querySelector(".game-message-emoji").textContent = emoji;
+    popup.querySelector(".game-message-text").textContent = message;
+
+    // Restart the animation.
+    popup.classList.remove("show");
+    void popup.offsetWidth;
+    popup.classList.add("show");
+
+    // Hide the popup after a short delay.
+    clearTimeout(gameMessageTimeout);
+
+    gameMessageTimeout = setTimeout(() => {
+        popup.classList.remove("show");
+    }, 2200);
+}
+
+
 
 // Refresh the displayed Gold balance
 function updateShopGoldDisplay() {
-    const goldDisplay = document.getElementById("shopGoldBalance");
+  const goldDisplay = document.getElementById("shopGoldBalance");
 
-    if (goldDisplay && window.GameGold) {
-        goldDisplay.textContent = "Gold: " + window.GameGold.getBalance();
-    }
+  if (goldDisplay && window.GameGold) {
+    goldDisplay.textContent = "Gold: " + window.GameGold.getBalance();
+  }
 }
 
 // Update the Shop whenever the Gold balance changes
 window.addEventListener("goldChanged", updateShopGoldDisplay);
 window.addEventListener("goldChanged", updateGoldDisplay);
 
-
 /* start of job functions */
 // Open jobs popup
 
 function openJobs() {
-    document.getElementById("JobsPopup")
-    document.getElementById("JobsPopup").classList.remove("hidden");
+  document.getElementById("JobsPopup");
+  document.getElementById("JobsPopup").classList.remove("hidden");
 
-    updateJobScreen();
+  updateJobScreen();
 }
 
 // Close jobs popup
 
 function closeJobs() {
-    document.getElementById("JobsPopup")
-    document.getElementById("JobsPopup").classList.add("hidden");
+  document.getElementById("JobsPopup");
+  document.getElementById("JobsPopup").classList.add("hidden");
 }
 
 // Randomly select a job
 
 function findJob() {
+  if (currentJob !== null) {
+    return;
+  }
 
-    if (currentJob !== null) {
-        return;
-    }
+  const randomIndex = Math.floor(Math.random() * jobs.length);
 
-    const randomIndex = Math.floor(Math.random() * jobs.length);
+  currentJob = { ...jobs[randomIndex] };
 
-    currentJob = { ...jobs[randomIndex] };
-
-    if (typeof currentJob.salary === "object") {
+  if (typeof currentJob.salary === "object") {
     const min = currentJob.salary.min;
     const max = currentJob.salary.max;
 
-    currentJob.salary =
-        Math.floor(Math.random() * (max - min + 1)) + min;
-    }
+    currentJob.salary = Math.floor(Math.random() * (max - min + 1)) + min;
+  }
 
-    monthsWorked = 0;
-    raisesReceived = 0;
-    promotionsReceived = 0;
-    extraHours = 0;
+  monthsWorked = 0;
+  raisesReceived = 0;
+  promotionsReceived = 0;
+  extraHours = 0;
 
-    document.getElementById("job-message").textContent = "";
+  document.getElementById("job-message").textContent = "";
 
-    updateJobScreen();
-
+  updateJobScreen();
 }
 
 // Quit current job
 
 function quitJob() {
+  currentJob = null;
 
-    currentJob = null;
+  monthsWorked = 0;
+  raisesReceived = 0;
+  promotionsReceived = 0;
+  extraHours = 0;
 
-    monthsWorked = 0;
-    raisesReceived = 0;
-    promotionsReceived = 0;
-    extraHours = 0;
+  document.getElementById("job-message").textContent = "";
 
-    document.getElementById("job-message").textContent = "";
-
-    updateJobScreen();
-
+  updateJobScreen();
 }
 
 // Calculate raise chance based on months worked /* start of raise functions */
 
 function getRaiseBaseChance() {
-
-    if (monthsWorked <= 2) {
-        return 0;
-    } else if (monthsWorked === 3) {
-        return 5;
-    } else if (monthsWorked === 4) {
-        return 8;
-    } else if (monthsWorked === 5) {
-        return 12;
-    } else if (monthsWorked === 6) {
-        return 18;
-    } else if (monthsWorked === 7) {
-        return 20;
-    } else if (monthsWorked === 8) {
-        return 23;
-    } else if (monthsWorked === 9) {
-        return 27;
-    } else if (monthsWorked === 10) {
-        return 30;
-    } else if (monthsWorked === 11) {
-        return 33;
-    } else if (monthsWorked === 12) {
-        return 40;
-    } else if (monthsWorked <= 18) {
-        return 35 + (monthsWorked - 13) * (10 / 5);
-    } else if (monthsWorked <= 24) {
-        return 46 + (monthsWorked - 19) * (10 / 5);
-    } else if (monthsWorked <= 36) {
-        return 57 + (monthsWorked - 25) * (10 / 11);
-    } else if (monthsWorked <= 48) {
-        return 68 + (monthsWorked - 37) * (10 / 11);
-    } else {
-        return Math.min(90, 79 + (monthsWorked - 49));
-    }
+  if (monthsWorked <= 2) {
+    return 0;
+  } else if (monthsWorked === 3) {
+    return 5;
+  } else if (monthsWorked === 4) {
+    return 8;
+  } else if (monthsWorked === 5) {
+    return 12;
+  } else if (monthsWorked === 6) {
+    return 18;
+  } else if (monthsWorked === 7) {
+    return 20;
+  } else if (monthsWorked === 8) {
+    return 23;
+  } else if (monthsWorked === 9) {
+    return 27;
+  } else if (monthsWorked === 10) {
+    return 30;
+  } else if (monthsWorked === 11) {
+    return 33;
+  } else if (monthsWorked === 12) {
+    return 40;
+  } else if (monthsWorked <= 18) {
+    return 35 + (monthsWorked - 13) * (10 / 5);
+  } else if (monthsWorked <= 24) {
+    return 46 + (monthsWorked - 19) * (10 / 5);
+  } else if (monthsWorked <= 36) {
+    return 57 + (monthsWorked - 25) * (10 / 11);
+  } else if (monthsWorked <= 48) {
+    return 68 + (monthsWorked - 37) * (10 / 11);
+  } else {
+    return Math.min(90, 79 + (monthsWorked - 49));
+  }
 }
-
 
 // Calculate multiplier based on previous raises
 
 function getRaiseMultiplier() {
+  const multipliers = [100, 90, 80, 70, 60, 50, 40, 35, 25];
 
-    const multipliers = [
-        100,
-        90,
-        80,
-        70,
-        60,
-        50,
-        40,
-        35,
-        25
-    ];
-
-    return multipliers[Math.min(raisesReceived, 8)] / 100;
+  return multipliers[Math.min(raisesReceived, 8)] / 100;
 }
-
 
 // Calculate final raise chance
 
 function getRaiseChance() {
-
-    return getRaiseBaseChance() * getRaiseMultiplier();
-
+  return getRaiseBaseChance() * getRaiseMultiplier();
 }
 
 function requestRaise() {
+  const message = document.getElementById("job-message");
 
-    const message = document.getElementById("job-message");
+  if (currentJob === null) {
+    message.textContent = "You do not have a job!";
+    return;
+  }
 
-    if (currentJob === null) {
-        message.textContent = "You do not have a job!";
-        return;
-    }
+  if (askedForRaise) {
+    message.textContent = "You already requested a raise this month!";
+    return;
+  }
 
-    if (askedForRaise) {
-        message.textContent = "You already requested a raise this month!";
-        return;
-    }
+  askedForRaise = true;
 
-    askedForRaise = true;
+  let chance = getRaiseChance();
+  let roll = Math.random() * 100;
 
-    let chance = getRaiseChance();
-    let roll = Math.random() * 100;
+  if (roll < chance) {
+    // Random raise between 2% and 8%
 
-    if (roll < chance) {
+    let raiseAmount = Math.floor(Math.random() * 7) + 2;
 
-        // Random raise between 2% and 8%
+    currentJob.salary *= 1 + raiseAmount / 100;
 
-        let raiseAmount = Math.floor(Math.random() * 7) + 2;
+    currentJob.salary = Number(currentJob.salary.toFixed(2));
 
-        currentJob.salary *= 1 + (raiseAmount / 100);
+    raisesReceived++;
 
-        currentJob.salary = Number(currentJob.salary.toFixed(2));
+    message.textContent = "Your raise was approved! +" + raiseAmount + "% pay!";
+  } else {
+    message.textContent = "Your raise was denied. Try again next month.";
+  }
 
-        raisesReceived++;
-
-        message.textContent =
-            "Your raise was approved! +" + raiseAmount + "% pay!";
-
-    } else {
-
-        message.textContent =
-            "Your raise was denied. Try again next month.";
-
-    }
-
-    updateJobScreen();
-
+  updateJobScreen();
 }
 
 /* end of raise functions */
@@ -926,116 +1130,82 @@ function requestRaise() {
 // Calculate promotion chance based on months worked
 
 function getPromotionBaseChance() {
-
-    if (monthsWorked <= 5) {
-        return 0;
-    } else if (monthsWorked <= 11) {
-        return monthsWorked - 5;
-    } else if (monthsWorked <= 18) {
-        return 8;
-    } else if (monthsWorked <= 24) {
-        return 10;
-    } else if (monthsWorked <= 36) {
-        return 12;
-    } else if (monthsWorked <= 48) {
-        return 15;
-    } else if (monthsWorked <= 60) {
-        return 18;
-    } else if (monthsWorked <= 120) {
-        return 22;
-    } else {
-        return 25;
-    }
-
+  if (monthsWorked <= 5) {
+    return 0;
+  } else if (monthsWorked <= 11) {
+    return monthsWorked - 5;
+  } else if (monthsWorked <= 18) {
+    return 8;
+  } else if (monthsWorked <= 24) {
+    return 10;
+  } else if (monthsWorked <= 36) {
+    return 12;
+  } else if (monthsWorked <= 48) {
+    return 15;
+  } else if (monthsWorked <= 60) {
+    return 18;
+  } else if (monthsWorked <= 120) {
+    return 22;
+  } else {
+    return 25;
+  }
 }
-
 
 // Calculate multiplier based on previous promotions
 
 function getPromotionMultiplier() {
+  const multipliers = [100, 75, 60, 50, 40, 30, 20];
 
-    const multipliers = [
-        100,
-        75,
-        60,
-        50,
-        40,
-        30,
-        20
-    ];
-
-    return multipliers[Math.min(promotionsReceived, 6)] / 100;
-
+  return multipliers[Math.min(promotionsReceived, 6)] / 100;
 }
-
 
 // Calculate final promotion chance
 
 function getPromotionChance() {
-
-    return getPromotionBaseChance() * getPromotionMultiplier();
-
+  return getPromotionBaseChance() * getPromotionMultiplier();
 }
-
 
 // Calculate promotion pay increase
 
 function getPromotionAmount() {
+  const amounts = [15, 18, 20, 22, 25];
 
-    const amounts = [
-        15,
-        18,
-        20,
-        22,
-        25
-    ];
-
-    return amounts[Math.min(promotionsReceived, 4)];
-
+  return amounts[Math.min(promotionsReceived, 4)];
 }
 
 function requestPromotion() {
+  const message = document.getElementById("job-message");
 
-    const message = document.getElementById("job-message");
+  if (currentJob === null) {
+    message.textContent = "You do not have a job!";
+    return;
+  }
 
-    if (currentJob === null) {
-        message.textContent = "You do not have a job!";
-        return;
-    }
+  if (askedForPromotion) {
+    message.textContent = "You already requested a promotion this month!";
+    return;
+  }
 
-    if (askedForPromotion) {
-        message.textContent =
-            "You already requested a promotion this month!";
-        return;
-    }
+  askedForPromotion = true;
 
-    askedForPromotion = true;
+  let chance = getPromotionChance();
+  let roll = Math.random() * 100;
 
-    let chance = getPromotionChance();
-    let roll = Math.random() * 100;
+  if (roll < chance) {
+    let promotionAmount = getPromotionAmount();
 
-    if (roll < chance) {
+    currentJob.salary *= 1 + promotionAmount / 100;
 
-        let promotionAmount = getPromotionAmount();
+    currentJob.salary = Number(currentJob.salary.toFixed(2));
 
-        currentJob.salary *= 1 + (promotionAmount / 100);
+    promotionsReceived++;
 
-        currentJob.salary = Number(currentJob.salary.toFixed(2));
+    message.textContent = "You got promoted! +" + promotionAmount + "% pay!";
+  } else {
+    message.textContent = "Your promotion was denied. Try again next month.";
+  }
 
-        promotionsReceived++;
-
-        message.textContent =
-            "You got promoted! +" + promotionAmount + "% pay!";
-
-    } else {
-
-        message.textContent =
-            "Your promotion was denied. Try again next month.";
-
-    }
-
-    updateJobScreen();
-
+  updateJobScreen();
 }
 
 /* end of promotion functions */
@@ -1043,44 +1213,39 @@ function requestPromotion() {
 // extra hours function
 
 function workExtraHours() {
+  const message = document.getElementById("job-message");
 
-    const message = document.getElementById("job-message");
+  if (currentJob === null) {
+    message.textContent = "You do not have a job!";
+    return;
+  }
 
-    if (currentJob === null) {
-        message.textContent = "You do not have a job!";
-        return;
-    }
+  if (extraHours >= 10) {
+    message.textContent = "You have reached your extra hours limit!";
+    return;
+  }
 
-    if (extraHours >= 10) {
-        message.textContent =
-            "You have reached your extra hours limit!";
-        return;
-    }
+  extraHours += 5;
 
-    extraHours += 5;
+  message.textContent = "Added 5 extra working hours for this month!";
 
-    message.textContent = "Added 5 extra working hours for this month!";
-
-    updateJobScreen();
-
+  updateJobScreen();
 }
 
 //calculate monthly income
 
 function calculateMonthlyIncome() {
-    if (currentJob === null) {
-        return 0;
-    }
+  if (currentJob === null) {
+    return 0;
+  }
 
-    let normalPay = currentJob.salary;
+  let normalPay = currentJob.salary;
 
-    let hourlyPay = currentJob.salary / currentJob.hours;
+  let hourlyPay = currentJob.salary / currentJob.hours;
 
-    let overtimePay = hourlyPay * 1.5 * extraHours;
+  let overtimePay = hourlyPay * 1.5 * extraHours;
 
-    return Number(
-        ((normalPay + overtimePay) * goldBonus).toFixed(2)
-    );
+  return Number(((normalPay + overtimePay) * goldBonus).toFixed(2));
 }
 //original function
 /* function updateJobMonth() {
@@ -1113,37 +1278,34 @@ function calculateMonthlyIncome() {
 } */
 //test function
 function updateJobMonth() {
+  // Only pay the player if they have a job.
+  if (currentJob !== null) {
+    // Calculate paycheck and round it to a whole number.
+    monthlyIncome = Math.round(calculateMonthlyIncome());
 
-    // Only pay the player if they have a job.
-    if (currentJob !== null) {
-
-        // Calculate paycheck and round it to a whole number.
-        monthlyIncome = Math.round(calculateMonthlyIncome());
-
-        // Award the gold.
-        if (monthlyIncome > 0) {
-            window.GameGold.add(monthlyIncome);
-        }
-
-        updateGoldDisplay();
-
-        monthsWorked++;
-
-        console.log("Monthly Paycheck: $" + monthlyIncome);
-        console.log("Total Gold: " + window.GameGold.getBalance());
-        console.log("Months worked: " + monthsWorked);
+    // Award the gold.
+    if (monthlyIncome > 0) {
+      window.GameGold.add(monthlyIncome);
     }
 
-    // Reset monthly limits.
-    askedForRaise = false;
-    askedForPromotion = false;
-    extraHours = 0;
+    updateGoldDisplay();
 
-    document.getElementById("job-message").textContent = "";
+    monthsWorked++;
 
-    updateJobScreen();
+    console.log("Monthly Paycheck: $" + monthlyIncome);
+    console.log("Total Gold: " + window.GameGold.getBalance());
+    console.log("Months worked: " + monthsWorked);
+  }
+
+  // Reset monthly limits.
+  askedForRaise = false;
+  askedForPromotion = false;
+  extraHours = 0;
+
+  document.getElementById("job-message").textContent = "";
+
+  updateJobScreen();
 }
-
 
 /* end of job functions */
 
@@ -1213,43 +1375,42 @@ function badEvent() {
 // random event function
 
 function randomEvent() {
-
-  if(intelligence === 100) {
+  if (intelligence === 100) {
     goodEventChance = 40;
     badEventChance = 1;
-  }else if (intelligence >= 90 && intelligence <= 99.9) {
+  } else if (intelligence >= 90 && intelligence <= 99.9) {
     goodEventChance = 35;
     badEventChance = 3;
-  }else if (intelligence >= 80 && intelligence <= 89.9) {
+  } else if (intelligence >= 80 && intelligence <= 89.9) {
     goodEventChance = 30;
     badEventChance = 5;
-  }else if (intelligence >= 70 && intelligence <= 79.9) {
+  } else if (intelligence >= 70 && intelligence <= 79.9) {
     goodEventChance = 25;
     badEventChance = 8;
-  }else if (intelligence >= 60 && intelligence <= 69.9) {
+  } else if (intelligence >= 60 && intelligence <= 69.9) {
     goodEventChance = 20;
     badEventChance = 10;
-  }else if (intelligence >= 50 && intelligence <= 59.9) {
+  } else if (intelligence >= 50 && intelligence <= 59.9) {
     goodEventChance = 15;
     badEventChance = 15;
-  }else if (intelligence >= 40 && intelligence <= 49.9) {
+  } else if (intelligence >= 40 && intelligence <= 49.9) {
     goodEventChance = 12;
     badEventChance = 20;
-  }else if (intelligence >= 30 && intelligence <= 39.9) {
+  } else if (intelligence >= 30 && intelligence <= 39.9) {
     goodEventChance = 9;
     badEventChance = 25;
-  }else if (intelligence >= 20 && intelligence <= 29.9) {
+  } else if (intelligence >= 20 && intelligence <= 29.9) {
     goodEventChance = 6;
     badEventChance = 30;
-  }else if (intelligence >= 10 && intelligence <= 19.9) {
+  } else if (intelligence >= 10 && intelligence <= 19.9) {
     goodEventChance = 3;
     badEventChance = 35;
-  }else {
+  } else {
     goodEventChance = 1;
     badEventChance = 40;
   }
 
-  let roll = Math.random()*100;
+  let roll = Math.random() * 100;
 
   if (roll < goodEventChance) {
     goodEvent();
@@ -1289,57 +1450,57 @@ function updateStats() {
 
   // Intelligence
   document.getElementById("intelligenceFill").style.height = intelligence + "%";
-  document.getElementById("intelligenceText").textContent = intelligence.toFixed(0);
+  document.getElementById("intelligenceText").textContent =
+    intelligence.toFixed(0);
 }
 
 // Update job information
 
 function updateJobScreen() {
+  const jobSelection = document.getElementById("job-selection");
+  const jobDetails = document.getElementById("job-details");
 
-    const jobSelection = document.getElementById("job-selection");
-    const jobDetails = document.getElementById("job-details");
+  if (currentJob === null) {
+    document.getElementById("random-job-name").textContent = "No job selected";
 
-    if (currentJob === null) {
+    jobDetails.classList.add("hidden");
+    jobSelection.classList.remove("hidden");
+  } else {
+    document.getElementById("random-job-name").textContent = currentJob.name;
 
-        document.getElementById("random-job-name").textContent =
-            "No job selected";
+    document.getElementById("selected-job-name").textContent = currentJob.name;
 
-        jobDetails.classList.add("hidden");
-        jobSelection.classList.remove("hidden");
+    document.getElementById("selected-job-pay").textContent =
+      currentJob.salary.toFixed(2) + " Gold/month";
 
-    } else {
+    document.getElementById("selected-job-monthly-pay").textContent =
+      "Monthly Pay: " + calculateMonthlyIncome().toFixed(2) + " Gold";
 
-        document.getElementById("random-job-name").textContent = currentJob.name;
+    document.getElementById("months-worked").textContent =
+      "Months Worked: " + monthsWorked;
 
-        document.getElementById("selected-job-name").textContent = currentJob.name;
+    document.getElementById("raises-received").textContent =
+      "Raises: " + raisesReceived;
 
-        document.getElementById("selected-job-pay").textContent = currentJob.salary.toFixed(2) + " Gold/month";
+    document.getElementById("promotions-received").textContent =
+      "Promotions: " + promotionsReceived;
 
-        document.getElementById("selected-job-monthly-pay").textContent = "Monthly Pay: " + calculateMonthlyIncome().toFixed(2) + " Gold";
+    document.getElementById("raise-chance").textContent =
+      "Raise Chance: " + getRaiseChance().toFixed(1) + "%";
 
-        document.getElementById("months-worked").textContent = "Months Worked: " + monthsWorked;
+    document.getElementById("promotion-chance").textContent =
+      "Promotion Chance: " + getPromotionChance().toFixed(1) + "%";
 
-        document.getElementById("raises-received").textContent = "Raises: " + raisesReceived;
+    document.getElementById("request-raise").disabled = askedForRaise;
 
-        document.getElementById("promotions-received").textContent = "Promotions: " + promotionsReceived;
+    document.getElementById("request-promotion").disabled = askedForPromotion;
 
-        document.getElementById("raise-chance").textContent = "Raise Chance: " + getRaiseChance().toFixed(1) + "%";
+    document.getElementById("extra-hours").disabled = extraHours >= 10;
 
-        document.getElementById("promotion-chance").textContent = "Promotion Chance: " + getPromotionChance().toFixed(1) + "%";
-
-        document.getElementById("request-raise").disabled = askedForRaise;
-
-        document.getElementById("request-promotion").disabled = askedForPromotion;
-
-        document.getElementById("extra-hours").disabled = extraHours >= 10;
-
-        jobSelection.classList.add("hidden");
-        jobDetails.classList.remove("hidden");
-
-    }
-
+    jobSelection.classList.add("hidden");
+    jobDetails.classList.remove("hidden");
+  }
 }
-
 
 // Moves the game forward one month
 function nextMonth() {
@@ -1354,39 +1515,38 @@ function nextMonth() {
   energyDec = 1;
   //if statments for health, thirst, hunger, hygiene, mood, and energy
 
-
   //if statments for health
 
-  if (health === 100){
+  if (health === 100) {
     goldBonus *= 1.2;
     expBonus *= 1.2;
-  }else if (health >= 90 && health <= 99.9){
+  } else if (health >= 90 && health <= 99.9) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
-  }else if (health >= 70 && health <= 89.9){
+  } else if (health >= 70 && health <= 89.9) {
     goldBonus *= 1.05;
     expBonus *= 1.05;
-  }else if (health >= 50 && health <= 69.9){
+  } else if (health >= 50 && health <= 69.9) {
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if(health >= 30 && health <= 49.9){
+  } else if (health >= 30 && health <= 49.9) {
     energyDec *= 1.15;
     moodDec *= 1.1;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (health >= 20 && health <= 29.9){
+  } else if (health >= 20 && health <= 29.9) {
     energyDec *= 1.3;
     moodDec *= 1.2;
     goldBonus *= 0.95;
     expBonus *= 0.95;
     intelligenceDec += 0.5;
-  } else if (health >= 10 && health <= 19.9){
+  } else if (health >= 10 && health <= 19.9) {
     energyDec *= 1.5;
     moodDec *= 1.35;
     goldBonus *= 0.85;
     expBonus *= 0.85;
     intelligenceDec += 1;
-  }else if (health >= 1 && health <= 9.9){
+  } else if (health >= 1 && health <= 9.9) {
     energyDec *= 1.75;
     moodDec *= 1.5;
     goldBonus *= 0.7;
@@ -1396,38 +1556,38 @@ function nextMonth() {
 
   //if statments for thirst
 
-  if (thirst === 100){
+  if (thirst === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
-  }else if (thirst >= 90 && thirst <= 99.9){
+  } else if (thirst >= 90 && thirst <= 99.9) {
     goldBonus *= 1.05;
     expBonus *= 1.05;
-  }else if (thirst >= 70 && thirst <= 89.9){
+  } else if (thirst >= 70 && thirst <= 89.9) {
     goldBonus *= 1.02;
     expBonus *= 1.02;
-  }else if (thirst >= 50 && thirst <= 69.9){
+  } else if (thirst >= 50 && thirst <= 69.9) {
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if(thirst >= 30 && thirst <= 49.9){
+  } else if (thirst >= 30 && thirst <= 49.9) {
     energyDec *= 1.15;
     moodDec *= 1.1;
     healthDec *= 1.1;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (thirst >= 20 && thirst <= 29.9){
+  } else if (thirst >= 20 && thirst <= 29.9) {
     energyDec *= 1.3;
     moodDec *= 1.2;
     healthDec *= 1.25;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  } else if (thirst >= 10 && thirst <= 19.9){
+  } else if (thirst >= 10 && thirst <= 19.9) {
     energyDec *= 1.5;
     moodDec *= 1.35;
     healthDec *= 1.5;
     goldBonus *= 0.9;
     expBonus *= 0.9;
     intelligenceDec += 0.5;
-  }else if (thirst >= 1 && thirst <= 9.9){
+  } else if (thirst >= 1 && thirst <= 9.9) {
     energyDec *= 1.8;
     moodDec *= 1.5;
     healthDec *= 2.0;
@@ -1438,42 +1598,42 @@ function nextMonth() {
 
   //if statments for hunger
 
-  if (hunger === 100){
+  if (hunger === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
-  }else if (hunger >= 90 && hunger <= 99.9){
+  } else if (hunger >= 90 && hunger <= 99.9) {
     goldBonus *= 1.05;
     expBonus *= 1.05;
-  }else if (hunger >= 70 && hunger <= 89.9){
+  } else if (hunger >= 70 && hunger <= 89.9) {
     goldBonus *= 1.02;
     expBonus *= 1.02;
-  }else if (hunger >= 50 && hunger <= 69.9){
+  } else if (hunger >= 50 && hunger <= 69.9) {
     energyDec *= 1.1;
     thirstDec *= 1.05;
     healthDec *= 1.0;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if(hunger >= 30 && hunger <= 49.9){
+  } else if (hunger >= 30 && hunger <= 49.9) {
     energyDec *= 1.2;
     thirstDec *= 1.1;
     healthDec *= 1.1;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (hunger >= 20 && hunger <= 29.9){
+  } else if (hunger >= 20 && hunger <= 29.9) {
     energyDec *= 1.35;
     thirstDec *= 1.2;
     healthDec *= 1.25;
     goldBonus *= 1.0;
     expBonus *= 1.0;
     intelligenceDec += 0.5;
-  } else if (hunger >= 10 && hunger <= 19.9){
+  } else if (hunger >= 10 && hunger <= 19.9) {
     energyDec *= 1.5;
     thirstDec *= 1.3;
     healthDec *= 1.5;
     goldBonus *= 0.9;
     expBonus *= 0.9;
     intelligenceDec += 1;
-  }else if (hunger >= 1 && hunger <= 9.9){
+  } else if (hunger >= 1 && hunger <= 9.9) {
     energyDec *= 2.0;
     thirstDec *= 1.5;
     healthDec *= 2.0;
@@ -1484,89 +1644,88 @@ function nextMonth() {
 
   //if statments for hygiene
 
-  if (hygiene === 100){
+  if (hygiene === 100) {
     goldBonus *= 1.05;
     expBonus *= 1.05;
-  }else if (hygiene >= 90 && hygiene <= 99.9){
+  } else if (hygiene >= 90 && hygiene <= 99.9) {
     goldBonus *= 1.03;
     expBonus *= 1.03;
-  }else if (hygiene >= 70 && hygiene <= 89.9){
+  } else if (hygiene >= 70 && hygiene <= 89.9) {
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (hygiene >= 50 && hygiene <= 69.9){
+  } else if (hygiene >= 50 && hygiene <= 69.9) {
     moodDec *= 1.1;
     healthDec *= 1.0;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if(hygiene >= 30 && hygiene <= 49.9){
+  } else if (hygiene >= 30 && hygiene <= 49.9) {
     moodDec *= 1.25;
     healthDec *= 1.1;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (hygiene >= 20 && hygiene <= 29.9){
+  } else if (hygiene >= 20 && hygiene <= 29.9) {
     moodDec *= 1.4;
     healthDec *= 1.2;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  } else if (hygiene >= 10 && hygiene <= 19.9){
+  } else if (hygiene >= 10 && hygiene <= 19.9) {
     moodDec *= 1.6;
     healthDec *= 1.35;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (hygiene >= 1 && hygiene <= 9.9){
+  } else if (hygiene >= 1 && hygiene <= 9.9) {
     moodDec *= 1.8;
     healthDec *= 1.5;
     goldBonus *= 0.9;
     expBonus *= 0.9;
-  }else{
+  } else {
     moodDec *= 2;
     healthDec *= 1.65;
     goldBonus *= 0.8;
     expBonus *= 0.8;
   }
 
-
   //if statments for mood
 
-  if (mood === 100){
+  if (mood === 100) {
     goldBonus *= 1.05;
     expBonus *= 1.03;
-  }else if (mood >= 90 && mood <= 99.9){
+  } else if (mood >= 90 && mood <= 99.9) {
     goldBonus *= 1.03;
     expBonus *= 1.01;
-  }else if (mood >= 70 && mood <= 89.9){
+  } else if (mood >= 70 && mood <= 89.9) {
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (mood >= 50 && mood <= 69.9){
+  } else if (mood >= 50 && mood <= 69.9) {
     energyDec *= 1.1;
     healthDec *= 1.0;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if(mood >= 30 && mood <= 49.9){
+  } else if (mood >= 30 && mood <= 49.9) {
     energyDec *= 1.2;
     healthDec *= 1.05;
     goldBonus *= 1.0;
     expBonus *= 1.0;
     intelligenceDec += 0.5;
-  }else if (mood >= 20 && mood <= 29.9){
+  } else if (mood >= 20 && mood <= 29.9) {
     energyDec *= 1.3;
     healthDec *= 1.1;
     goldBonus *= 1.0;
     expBonus *= 1.0;
     intelligenceDec += 1;
-  } else if (mood >= 10 && mood <= 19.9){
+  } else if (mood >= 10 && mood <= 19.9) {
     energyDec *= 1.4;
     healthDec *= 1.2;
     goldBonus *= 0.95;
     expBonus *= 0.95;
     intelligenceDec += 1.5;
-  }else if (mood >= 0 && mood <= 9.9){
+  } else if (mood >= 0 && mood <= 9.9) {
     energyDec *= 1.6;
     healthDec *= 1.3;
     goldBonus *= 0.85;
     expBonus *= 0.85;
     intelligenceDec += 2;
-  }else{
+  } else {
     energyDec *= 1.8;
     healthDec *= 1.4;
     goldBonus *= 0.75;
@@ -1576,35 +1735,35 @@ function nextMonth() {
 
   //if statments for energy
 
-  if (energy === 100){
+  if (energy === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
-  }else if (energy >= 90 && energy <= 99.9){
+  } else if (energy >= 90 && energy <= 99.9) {
     goldBonus *= 1.05;
     expBonus *= 1.05;
-  }else if (energy >= 70 && energy <= 89.9){
+  } else if (energy >= 70 && energy <= 89.9) {
     goldBonus *= 1.02;
     expBonus *= 1.02;
-  }else if (energy >= 50 && energy <= 69.9){
+  } else if (energy >= 50 && energy <= 69.9) {
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if(energy >= 30 && energy <= 49.9){
+  } else if (energy >= 30 && energy <= 49.9) {
     moodDec *= 1.1;
     healthDec *= 1.05;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (energy >= 20 && energy <= 29.9){
+  } else if (energy >= 20 && energy <= 29.9) {
     moodDec *= 1.2;
     healthDec *= 1.1;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  } else if (energy >= 10 && energy <= 19.9){
+  } else if (energy >= 10 && energy <= 19.9) {
     moodDec *= 1.35;
     healthDec *= 1.2;
     goldBonus *= 0.95;
     expBonus *= 0.95;
     intelligenceDec += 0.5;
-  }else if (energy >= 0 && energy <= 9.9){
+  } else if (energy >= 0 && energy <= 9.9) {
     moodDec *= 1.5;
     healthDec *= 1.4;
     goldBonus *= 0.85;
@@ -1614,67 +1773,67 @@ function nextMonth() {
 
   //if statments for intelligence
 
-  if (intelligence === 100){
+  if (intelligence === 100) {
     hungerDec *= 0.8;
     thirstDec *= 0.8;
     hygieneDec *= 0.6;
     moodDec *= 0.75;
     energyDec *= 0.7;
-  }else if (intelligence >= 90 && intelligence <= 99.9){
+  } else if (intelligence >= 90 && intelligence <= 99.9) {
     hungerDec *= 0.85;
     thirstDec *= 0.85;
     hygieneDec *= 0.7;
     moodDec *= 0.8;
     energyDec *= 0.8;
-  }else if (intelligence >= 80 && intelligence <= 89.9){
+  } else if (intelligence >= 80 && intelligence <= 89.9) {
     hungerDec *= 0.9;
     thirstDec *= 0.9;
     hygieneDec *= 0.8;
     moodDec *= 0.85;
     energyDec *= 0.85;
-  }else if (intelligence >= 70 && intelligence <= 79.9){
+  } else if (intelligence >= 70 && intelligence <= 79.9) {
     hungerDec *= 0.95;
     thirstDec *= 0.95;
     hygieneDec *= 0.9;
     moodDec *= 0.9;
     energyDec *= 0.9;
-  }else if(intelligence >= 60 && intelligence <= 69.9){
+  } else if (intelligence >= 60 && intelligence <= 69.9) {
     hungerDec *= 1.0;
     thirstDec *= 1.0;
     hygieneDec *= 0.95;
     moodDec *= 0.95;
     energyDec *= 0.95;
-  }else if (intelligence >= 50 && intelligence <= 59.9){
+  } else if (intelligence >= 50 && intelligence <= 59.9) {
     hungerDec *= 1.0;
     thirstDec *= 1.0;
     hygieneDec *= 1.0;
     moodDec *= 1.0;
     energyDec *= 1.0;
-  } else if (intelligence >= 40 && intelligence <= 49.9){
+  } else if (intelligence >= 40 && intelligence <= 49.9) {
     hungerDec *= 1.0;
     thirstDec *= 1.0;
     hygieneDec *= 1.05;
     moodDec *= 1.05;
     energyDec *= 1.05;
-  }else if (intelligence >= 30 && intelligence <= 39.9){
+  } else if (intelligence >= 30 && intelligence <= 39.9) {
     hungerDec *= 1.05;
     thirstDec *= 1.05;
     hygieneDec *= 1.1;
     moodDec *= 1.1;
     energyDec *= 1.1;
-  }else if (intelligence >= 20 && intelligence <= 29.9){
+  } else if (intelligence >= 20 && intelligence <= 29.9) {
     hungerDec *= 1.1;
     thirstDec *= 1.1;
     hygieneDec *= 1.2;
     moodDec *= 1.15;
     energyDec *= 1.15;
-  }else if (intelligence >= 10 && intelligence <= 19.9){
+  } else if (intelligence >= 10 && intelligence <= 19.9) {
     hungerDec *= 1.15;
     thirstDec *= 1.15;
     hygieneDec *= 1.35;
     moodDec *= 1.25;
     energyDec *= 1.2;
-  }else if (intelligence >= 0 && intelligence <= 9.9){
+  } else if (intelligence >= 0 && intelligence <= 9.9) {
     hungerDec *= 1.2;
     thirstDec *= 1.2;
     hygieneDec *= 1.5;
@@ -1683,13 +1842,13 @@ function nextMonth() {
   }
 
   //if statments for energy
-  health = Math.max(0, health - 1*healthDec);
-  thirst = Math.max(0, thirst - 12*thirstDec);
-  hunger = Math.max(0, hunger - 10*hungerDec);
-  hygiene = Math.max(0, hygiene - 6*hygieneDec);
-  mood = Math.max(0, mood - 4*moodDec);
-  energy = Math.max(0, energy - 6*energyDec);
-  intelligence = Math.max(0, intelligence -intelligenceDec);
+  health = Math.max(0, health - 1 * healthDec);
+  thirst = Math.max(0, thirst - 12 * thirstDec);
+  hunger = Math.max(0, hunger - 10 * hungerDec);
+  hygiene = Math.max(0, hygiene - 6 * hygieneDec);
+  mood = Math.max(0, mood - 4 * moodDec);
+  energy = Math.max(0, energy - 6 * energyDec);
+  intelligence = Math.max(0, intelligence - intelligenceDec);
 
   // Triggers a random event
   randomEvent();
@@ -1710,19 +1869,19 @@ function nextMonth() {
 
   // Game over
   // Game over
-if (thirst === 0) {
+  if (thirst === 0) {
     health = Math.max(0, health - 15);
-}
+  }
 
-if (hunger === 0) {
+  if (hunger === 0) {
     health = Math.max(0, health - 10);
-}
+  }
 
-// UPDATE ALL THE BARS
-updateStats();
+  // UPDATE ALL THE BARS
+  updateStats();
 
-if (health === 0) {
-     document.body.innerHTML = `
+  if (health === 0) {
+    document.body.innerHTML = `
         <div id="GameOverScreen">
 
             <img src="assets/images/scaryCat (1).png" id="GameOverImage">
@@ -1736,9 +1895,9 @@ if (health === 0) {
     `;
 
     setTimeout(() => {
-        document.getElementById("NextText").classList.add("show");
+      document.getElementById("NextText").classList.add("show");
     }, 4000);
-}
+  }
 }
 
 window.addEventListener("DOMContentLoaded", HomePageSkip);

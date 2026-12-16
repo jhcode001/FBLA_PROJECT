@@ -364,6 +364,7 @@ img {
     height: 100vh;
     width: 280px;
     border: 2px ridge black;
+    box-sizing: border-box;
 
     position: fixed;
     top: 0;
@@ -374,6 +375,7 @@ img {
     transition: transform 0.5s ease;
 
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
 #SidePartFrame2.open {
@@ -406,15 +408,26 @@ img {
     color: darkred;
 }
 
-.inventory-grid {
+/* .inventory-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 15px;
     padding: 15px;
+} */
+ .inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    padding: 15px;
+    box-sizing: border-box;
+    width: 100%;
 }
 
 .inventory-item {
     aspect-ratio: 1 / 1;
+    min-width: 0;
+    box-sizing: border-box;
+
     background-color: #dceaf1;
     border: 4px solid #26343d;
     border-radius: 6px;
@@ -1016,6 +1029,84 @@ img {
 #NextText.show {
     animation: fadeIn 3s forwards;
 }
+
+
+/* Inventory use buttons */
+
+.inventory-item button {
+    padding: 5px 15px;
+    margin-top: 5px;
+    background-color: #b8d1dc;
+    border: 2px solid #26343d;
+    border-radius: 4px;
+    font-family: "VT323", monospace;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.inventory-item button:hover:not(:disabled) {
+    background-color: #ff9633;
+}
+
+.inventory-item button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Game message popup */
+#gameMessage {
+    position: fixed;
+    bottom: 35px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background-color: #fff1d6;
+    border: 3px solid #26343d;
+    border-radius: 12px;
+    padding: 12px 20px;
+
+    font-family: "VT323", monospace;
+    font-size: 24px;
+    color: #26343d;
+
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+#gameMessage.show {
+    animation: messagePop 2.2s ease forwards;
+}
+
+.game-message-emoji {
+    font-size: 30px;
+}
+
+@keyframes messagePop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+    }
+
+    15% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    80% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+    }
+}
+
 
 @keyframes fadeIn {
     from {
