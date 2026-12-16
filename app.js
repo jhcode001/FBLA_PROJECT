@@ -74,7 +74,7 @@ let monthlyIncome = 0;
 
 
 // Starting date
-let month = 0;
+let month = 11;
 let year = 2026;
 
 const months = [
@@ -783,6 +783,8 @@ function findJob() {
     raisesReceived = 0;
     promotionsReceived = 0;
     extraHours = 0;
+    askedForRaise = false;
+    askedForPromotion = false;
 
     document.getElementById("job-message").textContent = "";
 
@@ -800,6 +802,8 @@ function quitJob() {
     raisesReceived = 0;
     promotionsReceived = 0;
     extraHours = 0;
+    askedForRaise = false;
+    askedForPromotion = false;
 
     document.getElementById("job-message").textContent = "";
 
@@ -1087,7 +1091,12 @@ function updateJobMonth() {
 
     monthlyIncome = calculateMonthlyIncome();
 
-    window.GameGold.add(monthlyIncome);
+    if (window.GameGold) {
+      window.GameGold.add(monthlyIncome);
+      updateGoldDisplay();
+    } else {
+      console.error("Gold system was not loaded!");
+    }
     updateGoldDisplay();
 
     if (currentJob !== null) {
@@ -1181,50 +1190,50 @@ function badEvent() {
 
 function randomEvent() {
 
-  if(intelligence === 100) {
-    goodEventChance = 40;
-    badEventChance = 1;
-  }else if (intelligence >= 90 && intelligence <= 99.9) {
-    goodEventChance = 35;
-    badEventChance = 3;
-  }else if (intelligence >= 80 && intelligence <= 89.9) {
-    goodEventChance = 30;
-    badEventChance = 5;
-  }else if (intelligence >= 70 && intelligence <= 79.9) {
-    goodEventChance = 25;
-    badEventChance = 8;
-  }else if (intelligence >= 60 && intelligence <= 69.9) {
-    goodEventChance = 20;
-    badEventChance = 10;
-  }else if (intelligence >= 50 && intelligence <= 59.9) {
-    goodEventChance = 15;
-    badEventChance = 15;
-  }else if (intelligence >= 40 && intelligence <= 49.9) {
-    goodEventChance = 12;
-    badEventChance = 20;
-  }else if (intelligence >= 30 && intelligence <= 39.9) {
-    goodEventChance = 9;
-    badEventChance = 25;
-  }else if (intelligence >= 20 && intelligence <= 29.9) {
-    goodEventChance = 6;
-    badEventChance = 30;
-  }else if (intelligence >= 10 && intelligence <= 19.9) {
-    goodEventChance = 3;
-    badEventChance = 35;
-  }else {
-    goodEventChance = 1;
-    badEventChance = 40;
-  }
+    if (intelligence === 100) {
+        goodEventChance = 40;
+        badEventChance = 1;
+    } else if (intelligence >= 90) {
+        goodEventChance = 35;
+        badEventChance = 3;
+    } else if (intelligence >= 80) {
+        goodEventChance = 30;
+        badEventChance = 5;
+    } else if (intelligence >= 70) {
+        goodEventChance = 25;
+        badEventChance = 8;
+    } else if (intelligence >= 60) {
+        goodEventChance = 20;
+        badEventChance = 10;
+    } else if (intelligence >= 50) {
+        goodEventChance = 15;
+        badEventChance = 15;
+    } else if (intelligence >= 40) {
+        goodEventChance = 12;
+        badEventChance = 20;
+    } else if (intelligence >= 30) {
+        goodEventChance = 9;
+        badEventChance = 25;
+    } else if (intelligence >= 20) {
+        goodEventChance = 6;
+        badEventChance = 30;
+    } else if (intelligence >= 10) {
+        goodEventChance = 3;
+        badEventChance = 35;
+    } else {
+        goodEventChance = 1;
+        badEventChance = 40;
+    }
 
-  let roll = Math.random()*100;
+    let roll = Math.random() * 100;
 
-  if (roll < goodEventChance) {
-    goodEvent();
-  } else if (roll < goodEventChance + badEventChance) {
-    badEvent();
-  } else {
-    console.log("No event happened.");
-  }
+    if (roll < goodEventChance) {
+        goodEvent();
+    } else if (roll < goodEventChance + badEventChance) {
+        badEvent();
+    } else {
+        console.log("No event happened.");
+    }
 }
 
 // Bar JS
@@ -1277,27 +1286,17 @@ function updateJobScreen() {
     } else {
 
         document.getElementById("random-job-name").textContent = currentJob.name;
-
         document.getElementById("selected-job-name").textContent = currentJob.name;
-
+        document.getElementById("selected-job-hours").textContent = (currentJob.hours + extraHours) + " hours per month";
         document.getElementById("selected-job-pay").textContent = currentJob.salary.toFixed(2) + " Gold/month";
-
         document.getElementById("selected-job-monthly-pay").textContent = "Monthly Pay: " + calculateMonthlyIncome().toFixed(2) + " Gold";
-
         document.getElementById("months-worked").textContent = "Months Worked: " + monthsWorked;
-
         document.getElementById("raises-received").textContent = "Raises: " + raisesReceived;
-
         document.getElementById("promotions-received").textContent = "Promotions: " + promotionsReceived;
-
         document.getElementById("raise-chance").textContent = "Raise Chance: " + getRaiseChance().toFixed(1) + "%";
-
         document.getElementById("promotion-chance").textContent = "Promotion Chance: " + getPromotionChance().toFixed(1) + "%";
-
         document.getElementById("request-raise").disabled = askedForRaise;
-
         document.getElementById("request-promotion").disabled = askedForPromotion;
-
         document.getElementById("extra-hours").disabled = extraHours >= 10;
 
         jobSelection.classList.add("hidden");
@@ -1327,33 +1326,33 @@ function nextMonth() {
   if (health === 100){
     goldBonus *= 1.2;
     expBonus *= 1.2;
-  }else if (health >= 90 && health <= 99.9){
+  }else if (health >= 90){
     goldBonus *= 1.1;
     expBonus *= 1.1;
-  }else if (health >= 70 && health <= 89.9){
+  }else if (health >= 70){
     goldBonus *= 1.05;
     expBonus *= 1.05;
-  }else if (health >= 50 && health <= 69.9){
+  }else if (health >= 50){
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if(health >= 30 && health <= 49.9){
+  }else if(health >= 30){
     energyDec *= 1.15;
     moodDec *= 1.1;
     goldBonus *= 1.0;
     expBonus *= 1.0;
-  }else if (health >= 20 && health <= 29.9){
+  }else if (health >= 20){
     energyDec *= 1.3;
     moodDec *= 1.2;
     goldBonus *= 0.95;
     expBonus *= 0.95;
     intelligenceDec += 0.5;
-  } else if (health >= 10 && health <= 19.9){
+  } else if (health >= 10){
     energyDec *= 1.5;
     moodDec *= 1.35;
     goldBonus *= 0.85;
     expBonus *= 0.85;
     intelligenceDec += 1;
-  }else if (health >= 1 && health <= 9.9){
+  }else if (health > 0){
     energyDec *= 1.75;
     moodDec *= 1.5;
     goldBonus *= 0.7;
@@ -1363,290 +1362,290 @@ function nextMonth() {
 
   //if statments for thirst
 
-  if (thirst === 100){
+  if (thirst === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
-  }else if (thirst >= 90 && thirst <= 99.9){
-    goldBonus *= 1.05;
-    expBonus *= 1.05;
-  }else if (thirst >= 70 && thirst <= 89.9){
-    goldBonus *= 1.02;
-    expBonus *= 1.02;
-  }else if (thirst >= 50 && thirst <= 69.9){
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if(thirst >= 30 && thirst <= 49.9){
-    energyDec *= 1.15;
-    moodDec *= 1.1;
-    healthDec *= 1.1;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if (thirst >= 20 && thirst <= 29.9){
-    energyDec *= 1.3;
-    moodDec *= 1.2;
-    healthDec *= 1.25;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  } else if (thirst >= 10 && thirst <= 19.9){
-    energyDec *= 1.5;
-    moodDec *= 1.35;
-    healthDec *= 1.5;
-    goldBonus *= 0.9;
-    expBonus *= 0.9;
-    intelligenceDec += 0.5;
-  }else if (thirst >= 1 && thirst <= 9.9){
-    energyDec *= 1.8;
-    moodDec *= 1.5;
-    healthDec *= 2.0;
-    goldBonus *= 0.8;
-    expBonus *= 0.8;
-    intelligenceDec += 1;
+  } else if (thirst >= 90) {
+      goldBonus *= 1.05;
+      expBonus *= 1.05;
+  } else if (thirst >= 70) {
+      goldBonus *= 1.02;
+      expBonus *= 1.02;
+  } else if (thirst >= 50) {
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (thirst >= 30) {
+      energyDec *= 1.15;
+      moodDec *= 1.1;
+      healthDec *= 1.1;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (thirst >= 20) {
+      energyDec *= 1.3;
+      moodDec *= 1.2;
+      healthDec *= 1.25;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (thirst >= 10) {
+      energyDec *= 1.5;
+      moodDec *= 1.35;
+      healthDec *= 1.5;
+      goldBonus *= 0.9;
+      expBonus *= 0.9;
+      intelligenceDec += 0.5;
+  } else if (thirst > 0) {
+      energyDec *= 1.8;
+      moodDec *= 1.5;
+      healthDec *= 2.0;
+      goldBonus *= 0.8;
+      expBonus *= 0.8;
+      intelligenceDec += 1;
   }
 
   //if statments for hunger
 
-  if (hunger === 100){
+  if (hunger === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
-  }else if (hunger >= 90 && hunger <= 99.9){
-    goldBonus *= 1.05;
-    expBonus *= 1.05;
-  }else if (hunger >= 70 && hunger <= 89.9){
-    goldBonus *= 1.02;
-    expBonus *= 1.02;
-  }else if (hunger >= 50 && hunger <= 69.9){
-    energyDec *= 1.1;
-    thirstDec *= 1.05;
-    healthDec *= 1.0;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if(hunger >= 30 && hunger <= 49.9){
-    energyDec *= 1.2;
-    thirstDec *= 1.1;
-    healthDec *= 1.1;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if (hunger >= 20 && hunger <= 29.9){
-    energyDec *= 1.35;
-    thirstDec *= 1.2;
-    healthDec *= 1.25;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-    intelligenceDec += 0.5;
-  } else if (hunger >= 10 && hunger <= 19.9){
-    energyDec *= 1.5;
-    thirstDec *= 1.3;
-    healthDec *= 1.5;
-    goldBonus *= 0.9;
-    expBonus *= 0.9;
-    intelligenceDec += 1;
-  }else if (hunger >= 1 && hunger <= 9.9){
-    energyDec *= 2.0;
-    thirstDec *= 1.5;
-    healthDec *= 2.0;
-    goldBonus *= 0.8;
-    expBonus *= 0.8;
-    intelligenceDec += 2;
+  } else if (hunger >= 90) {
+      goldBonus *= 1.05;
+      expBonus *= 1.05;
+  } else if (hunger >= 70) {
+      goldBonus *= 1.02;
+      expBonus *= 1.02;
+  } else if (hunger >= 50) {
+      energyDec *= 1.1;
+      thirstDec *= 1.05;
+      healthDec *= 1.0;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (hunger >= 30) {
+      energyDec *= 1.2;
+      thirstDec *= 1.1;
+      healthDec *= 1.1;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (hunger >= 20) {
+      energyDec *= 1.35;
+      thirstDec *= 1.2;
+      healthDec *= 1.25;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+      intelligenceDec += 0.5;
+  } else if (hunger >= 10) {
+      energyDec *= 1.5;
+      thirstDec *= 1.3;
+      healthDec *= 1.5;
+      goldBonus *= 0.9;
+      expBonus *= 0.9;
+      intelligenceDec += 1;
+  } else if (hunger > 0) {
+      energyDec *= 2.0;
+      thirstDec *= 1.5;
+      healthDec *= 2.0;
+      goldBonus *= 0.8;
+      expBonus *= 0.8;
+      intelligenceDec += 2;
   }
 
   //if statments for hygiene
 
-  if (hygiene === 100){
+  if (hygiene === 100) {
     goldBonus *= 1.05;
     expBonus *= 1.05;
-  }else if (hygiene >= 90 && hygiene <= 99.9){
-    goldBonus *= 1.03;
-    expBonus *= 1.03;
-  }else if (hygiene >= 70 && hygiene <= 89.9){
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if (hygiene >= 50 && hygiene <= 69.9){
-    moodDec *= 1.1;
-    healthDec *= 1.0;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if(hygiene >= 30 && hygiene <= 49.9){
-    moodDec *= 1.25;
-    healthDec *= 1.1;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if (hygiene >= 20 && hygiene <= 29.9){
-    moodDec *= 1.4;
-    healthDec *= 1.2;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  } else if (hygiene >= 10 && hygiene <= 19.9){
-    moodDec *= 1.6;
-    healthDec *= 1.35;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if (hygiene >= 1 && hygiene <= 9.9){
-    moodDec *= 1.8;
-    healthDec *= 1.5;
-    goldBonus *= 0.9;
-    expBonus *= 0.9;
-  }else{
-    moodDec *= 2;
-    healthDec *= 1.65;
-    goldBonus *= 0.8;
-    expBonus *= 0.8;
+  } else if (hygiene >= 90) {
+      goldBonus *= 1.03;
+      expBonus *= 1.03;
+  } else if (hygiene >= 70) {
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (hygiene >= 50) {
+      moodDec *= 1.1;
+      healthDec *= 1.0;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (hygiene >= 30) {
+      moodDec *= 1.25;
+      healthDec *= 1.1;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (hygiene >= 20) {
+      moodDec *= 1.4;
+      healthDec *= 1.2;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (hygiene >= 10) {
+      moodDec *= 1.6;
+      healthDec *= 1.35;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (hygiene > 0) {
+      moodDec *= 1.8;
+      healthDec *= 1.5;
+      goldBonus *= 0.9;
+      expBonus *= 0.9;
+  } else {
+      moodDec *= 2;
+      healthDec *= 1.65;
+      goldBonus *= 0.8;
+      expBonus *= 0.8;
   }
 
 
   //if statments for mood
 
-  if (mood === 100){
+  if (mood === 100) {
     goldBonus *= 1.05;
     expBonus *= 1.03;
-  }else if (mood >= 90 && mood <= 99.9){
-    goldBonus *= 1.03;
-    expBonus *= 1.01;
-  }else if (mood >= 70 && mood <= 89.9){
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if (mood >= 50 && mood <= 69.9){
-    energyDec *= 1.1;
-    healthDec *= 1.0;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if(mood >= 30 && mood <= 49.9){
-    energyDec *= 1.2;
-    healthDec *= 1.05;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-    intelligenceDec += 0.5;
-  }else if (mood >= 20 && mood <= 29.9){
-    energyDec *= 1.3;
-    healthDec *= 1.1;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-    intelligenceDec += 1;
-  } else if (mood >= 10 && mood <= 19.9){
-    energyDec *= 1.4;
-    healthDec *= 1.2;
-    goldBonus *= 0.95;
-    expBonus *= 0.95;
-    intelligenceDec += 1.5;
-  }else if (mood >= 0 && mood <= 9.9){
-    energyDec *= 1.6;
-    healthDec *= 1.3;
-    goldBonus *= 0.85;
-    expBonus *= 0.85;
-    intelligenceDec += 2;
-  }else{
-    energyDec *= 1.8;
-    healthDec *= 1.4;
-    goldBonus *= 0.75;
-    expBonus *= 0.75;
-    intelligenceDec += 2.5;
+  } else if (mood >= 90) {
+      goldBonus *= 1.03;
+      expBonus *= 1.01;
+  } else if (mood >= 70) {
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (mood >= 50) {
+      energyDec *= 1.1;
+      healthDec *= 1.0;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (mood >= 30) {
+      energyDec *= 1.2;
+      healthDec *= 1.05;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+      intelligenceDec += 0.5;
+  } else if (mood >= 20) {
+      energyDec *= 1.3;
+      healthDec *= 1.1;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+      intelligenceDec += 1;
+  } else if (mood >= 10) {
+      energyDec *= 1.4;
+      healthDec *= 1.2;
+      goldBonus *= 0.95;
+      expBonus *= 0.95;
+      intelligenceDec += 1.5;
+  } else if (mood > 0) {
+      energyDec *= 1.6;
+      healthDec *= 1.3;
+      goldBonus *= 0.85;
+      expBonus *= 0.85;
+      intelligenceDec += 2;
+  } else {
+      energyDec *= 1.8;
+      healthDec *= 1.4;
+      goldBonus *= 0.75;
+      expBonus *= 0.75;
+      intelligenceDec += 2.5;
   }
 
   //if statments for energy
 
-  if (energy === 100){
+  if (energy === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
-  }else if (energy >= 90 && energy <= 99.9){
-    goldBonus *= 1.05;
-    expBonus *= 1.05;
-  }else if (energy >= 70 && energy <= 89.9){
-    goldBonus *= 1.02;
-    expBonus *= 1.02;
-  }else if (energy >= 50 && energy <= 69.9){
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if(energy >= 30 && energy <= 49.9){
-    moodDec *= 1.1;
-    healthDec *= 1.05;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  }else if (energy >= 20 && energy <= 29.9){
-    moodDec *= 1.2;
-    healthDec *= 1.1;
-    goldBonus *= 1.0;
-    expBonus *= 1.0;
-  } else if (energy >= 10 && energy <= 19.9){
-    moodDec *= 1.35;
-    healthDec *= 1.2;
-    goldBonus *= 0.95;
-    expBonus *= 0.95;
-    intelligenceDec += 0.5;
-  }else if (energy >= 0 && energy <= 9.9){
-    moodDec *= 1.5;
-    healthDec *= 1.4;
-    goldBonus *= 0.85;
-    expBonus *= 0.85;
-    intelligenceDec += 1;
+  } else if (energy >= 90) {
+      goldBonus *= 1.05;
+      expBonus *= 1.05;
+  } else if (energy >= 70) {
+      goldBonus *= 1.02;
+      expBonus *= 1.02;
+  } else if (energy >= 50) {
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (energy >= 30) {
+      moodDec *= 1.1;
+      healthDec *= 1.05;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (energy >= 20) {
+      moodDec *= 1.2;
+      healthDec *= 1.1;
+      goldBonus *= 1.0;
+      expBonus *= 1.0;
+  } else if (energy >= 10) {
+      moodDec *= 1.35;
+      healthDec *= 1.2;
+      goldBonus *= 0.95;
+      expBonus *= 0.95;
+      intelligenceDec += 0.5;
+  } else {
+      moodDec *= 1.5;
+      healthDec *= 1.4;
+      goldBonus *= 0.85;
+      expBonus *= 0.85;
+      intelligenceDec += 1;
   }
 
   //if statments for intelligence
 
-  if (intelligence === 100){
+  if (intelligence === 100) {
     hungerDec *= 0.8;
     thirstDec *= 0.8;
     hygieneDec *= 0.6;
     moodDec *= 0.75;
     energyDec *= 0.7;
-  }else if (intelligence >= 90 && intelligence <= 99.9){
-    hungerDec *= 0.85;
-    thirstDec *= 0.85;
-    hygieneDec *= 0.7;
-    moodDec *= 0.8;
-    energyDec *= 0.8;
-  }else if (intelligence >= 80 && intelligence <= 89.9){
-    hungerDec *= 0.9;
-    thirstDec *= 0.9;
-    hygieneDec *= 0.8;
-    moodDec *= 0.85;
-    energyDec *= 0.85;
-  }else if (intelligence >= 70 && intelligence <= 79.9){
-    hungerDec *= 0.95;
-    thirstDec *= 0.95;
-    hygieneDec *= 0.9;
-    moodDec *= 0.9;
-    energyDec *= 0.9;
-  }else if(intelligence >= 60 && intelligence <= 69.9){
-    hungerDec *= 1.0;
-    thirstDec *= 1.0;
-    hygieneDec *= 0.95;
-    moodDec *= 0.95;
-    energyDec *= 0.95;
-  }else if (intelligence >= 50 && intelligence <= 59.9){
-    hungerDec *= 1.0;
-    thirstDec *= 1.0;
-    hygieneDec *= 1.0;
-    moodDec *= 1.0;
-    energyDec *= 1.0;
-  } else if (intelligence >= 40 && intelligence <= 49.9){
-    hungerDec *= 1.0;
-    thirstDec *= 1.0;
-    hygieneDec *= 1.05;
-    moodDec *= 1.05;
-    energyDec *= 1.05;
-  }else if (intelligence >= 30 && intelligence <= 39.9){
-    hungerDec *= 1.05;
-    thirstDec *= 1.05;
-    hygieneDec *= 1.1;
-    moodDec *= 1.1;
-    energyDec *= 1.1;
-  }else if (intelligence >= 20 && intelligence <= 29.9){
-    hungerDec *= 1.1;
-    thirstDec *= 1.1;
-    hygieneDec *= 1.2;
-    moodDec *= 1.15;
-    energyDec *= 1.15;
-  }else if (intelligence >= 10 && intelligence <= 19.9){
-    hungerDec *= 1.15;
-    thirstDec *= 1.15;
-    hygieneDec *= 1.35;
-    moodDec *= 1.25;
-    energyDec *= 1.2;
-  }else if (intelligence >= 0 && intelligence <= 9.9){
-    hungerDec *= 1.2;
-    thirstDec *= 1.2;
-    hygieneDec *= 1.5;
-    moodDec *= 1.35;
-    energyDec *= 1.3;
+  } else if (intelligence >= 90) {
+      hungerDec *= 0.85;
+      thirstDec *= 0.85;
+      hygieneDec *= 0.7;
+      moodDec *= 0.8;
+      energyDec *= 0.8;
+  } else if (intelligence >= 80) {
+      hungerDec *= 0.9;
+      thirstDec *= 0.9;
+      hygieneDec *= 0.8;
+      moodDec *= 0.85;
+      energyDec *= 0.85;
+  } else if (intelligence >= 70) {
+      hungerDec *= 0.95;
+      thirstDec *= 0.95;
+      hygieneDec *= 0.9;
+      moodDec *= 0.9;
+      energyDec *= 0.9;
+  } else if (intelligence >= 60) {
+      hungerDec *= 1.0;
+      thirstDec *= 1.0;
+      hygieneDec *= 0.95;
+      moodDec *= 0.95;
+      energyDec *= 0.95;
+  } else if (intelligence >= 50) {
+      hungerDec *= 1.0;
+      thirstDec *= 1.0;
+      hygieneDec *= 1.0;
+      moodDec *= 1.0;
+      energyDec *= 1.0;
+  } else if (intelligence >= 40) {
+      hungerDec *= 1.0;
+      thirstDec *= 1.0;
+      hygieneDec *= 1.05;
+      moodDec *= 1.05;
+      energyDec *= 1.05;
+  } else if (intelligence >= 30) {
+      hungerDec *= 1.05;
+      thirstDec *= 1.05;
+      hygieneDec *= 1.1;
+      moodDec *= 1.1;
+      energyDec *= 1.1;
+  } else if (intelligence >= 20) {
+      hungerDec *= 1.1;
+      thirstDec *= 1.1;
+      hygieneDec *= 1.2;
+      moodDec *= 1.15;
+      energyDec *= 1.15;
+  } else if (intelligence >= 10) {
+      hungerDec *= 1.15;
+      thirstDec *= 1.15;
+      hygieneDec *= 1.35;
+      moodDec *= 1.25;
+      energyDec *= 1.2;
+  } else {
+      hungerDec *= 1.2;
+      thirstDec *= 1.2;
+      hygieneDec *= 1.5;
+      moodDec *= 1.35;
+      energyDec *= 1.3;
   }
 
   //if statments for energy
@@ -1687,6 +1686,8 @@ function nextMonth() {
   if (health === 0) {
     console.log("gameover");
   }
+
+  updateStats();
   // GAME OVER
   if (health === 0) {
     document.body.innerHTML = `
