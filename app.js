@@ -1358,6 +1358,25 @@ intelligenceDec = 0;
   if (health === 0) {
     console.log("gameover");
   }
+  // GAME OVER
+  if (health === 0) {
+    document.body.innerHTML = `
+        <div id="GameOverScreen">
+
+            <img src="assets/images/scaryCat (1).png" id="GameOverImage">
+
+            <div id="GameOverText">
+                <h1>GAME OVER</h1>
+                <p id="NextText">N̾҉E̶̛V̴͐E̸͖̔R̴ LͅEͭT҉ Y̯O̹UR̴̼ PE̺ͪT̲ͨ D̶IR͚͐!ͅ!̳̍!̴̛̪</p>
+            </div>
+
+        </div>
+    `;
+
+    setTimeout(() => {
+        document.getElementById("NextText").classList.add("show");
+    }, 4000);
+}
 }
 
 window.addEventListener("DOMContentLoaded", HomePageSkip);
