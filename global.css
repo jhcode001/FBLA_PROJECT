@@ -16,6 +16,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  overflow: hidden;
 }
 
 .vt323-regular {
@@ -330,6 +331,60 @@ img {
   object-fit: cover;
 }
 
+#playwithcatbtn{
+  width: 18rem;
+  height: 5rem;
+  margin-top: 35rem;
+  margin-right: 10rem;
+  position: absolute;
+  z-index: 0;
+  border: 0;
+  background: none;
+  
+}
+
+
+#EvenetLog{
+  background-color: rgba(225, 240, 247, 0.7);
+  width: 13rem;
+  height: 19rem;
+  position: absolute;
+  margin-left: 48rem;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+#hideGuibutton{
+  width: 1rem;
+  height: 3rem;
+  transform: rotate(90deg) translate(0%);
+  position: absolute;
+  margin: -2.5rem 21.5rem;
+  background-color: inherit;
+  z-index: 2;
+
+}
+
+#hideGuibutton.closedver{
+  content: "<";
+}
+
+@keyframes invis {
+  from {opacity: 0.7;}
+  to {opacity: 0;}
+}
+
+#StatsContainer.hideobject{
+  transform: translateY(112%);
+}
+
+#EvenetLog.invisobject{
+
+  animation: invis 0.4 ease-in-out forwards alternate-reverse;
+
+}
+
+
 #MainBoxxy {
   width: 90rem;
   height: 100vh;
@@ -521,6 +576,8 @@ img {
     max-width: 100%;
     box-sizing: border-box;
     background-color: #d8e5ed;
+
+    transition: transform 0.35s ease-in-out;
 }
 
 .dateButton {
@@ -952,7 +1009,7 @@ img {
     font-size: 20px;
 }
 
-/* HIDE JOB SCREENS */
+/* hide job screens */
 
 #JobsPopup.hidden,
 .job-screen.hidden {
