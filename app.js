@@ -348,6 +348,8 @@ const HomePagehtml = () => `
 
         <div id="MainPartFrame" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
         <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
+        
+        <button id="playwithcatbtn" onclick="playwithcat()"></button>
 
         <div id="TopRightDisplay">
 
@@ -392,10 +394,14 @@ const HomePagehtml = () => `
 
             <div id="StatsContainer">
 
+            <button id="hideGuibutton" onclick="hidegui()">></button>
+
             <div class="dateButton">
                 <p id="date">December 2026</p>
                 <button id="NextMonthButton" onclick="nextMonth()">Next Month</button>
             </div>
+
+            <div id="EvenetLog"><ol style="list-style-type: disc"> <ol></div>
 
                 <div class="stats-layout">
 
@@ -732,6 +738,57 @@ updateInventoryDisplay();
 
   await bg2();
 }
+
+function playwithcat(){
+  let kitty = document.getElementById("imagepet")
+  const sound = new Audio('assets/audio/meow.mp3');
+  sound.play();
+  
+  kitty.animate(
+    [
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(-20px)', offset: 0.5 },
+      { transform: 'translateY(0)' }
+    ],
+    {
+      duration: 300,
+      easing: 'ease-out',
+      composite: 'add' // Stacks active animations together
+    }
+  )
+}
+
+function hidegui(){
+  let button = document.getElementById("hideGuibutton");
+  let thing = document.getElementById("StatsContainer");
+  let thing2 = document.getElementById("EvenetLog");
+
+  button.classList.toggle('closedver');
+  thing.classList.toggle('hideobject');
+  thing2.classList.toggle('invisobject');
+  
+}
+
+function textlog(arg, arg2){
+  let thing = document.getElementById("EvenetLog");
+  let obj = document.createElement("li");
+
+  obj.innerHTML = `${document.getElementById("date").textContent} • ` + arg;
+
+  if (arg2){
+    if(arg2 == "gren"){
+      obj.style.color = "green";
+    }else{
+      obj.style.color = "red";
+    }
+    }
+
+  thing.appendChild(obj);
+  obj.scrollIntoView();
+
+
+}
+
 
 // The following code makes the hambuger menu work once it is given items
 function toggleMenu() {
@@ -1330,29 +1387,34 @@ function goodEvent() {
 
   if (event === 0) {
     mood = Math.min(100, mood + 10);
-    console.log("your cat found a new toy!");
+    textlog(`your cat found a new toy!`, "gren");
   }
   if (event === 1) {
     hunger = Math.min(100, hunger + 15);
-    console.log("your cat found some food!");
+    textlog(`your cat found some food!`, "gren");
   }
+
   if (event === 2) {
     hygiene = Math.min(100, hygiene + 15);
-    console.log("your cat cleaned itself!");
+    textlog(`your cat cleaned itself!`, "gren");
   }
+
   if (event === 3) {
     intelligence = Math.min(100, intelligence + 2);
-    console.log("your cat learned a new trick!");
+    textlog(`your cat learned a new trick!`, "gren");
   }
+
   if (event === 4) {
     energy = Math.min(100, energy + 10);
-    console.log("your cat had a great nap!");
+    textlog(`your cat had a great nap!`, "gren");
   }
+
   if (event === 5) {
     thirst = Math.min(100, thirst + 10);
-    console.log("your cat found some water!");
+    textlog(`your cat found some water!`, "gren");
   }
 }
+
 
 // bad event function
 
@@ -1361,30 +1423,31 @@ function badEvent() {
 
   if (event === 0) {
     mood = Math.max(0, mood - 10);
-    console.log("your cat lost it's favorite toy!");
+    textlog(`your cat lost it's favorite toy!`, "ren");
   }
   if (event === 1) {
     thirst = Math.max(0, thirst - 10);
-    console.log("your cat spilt it's water!");
+    textlog(`your cat spilt it's water!`, "ren");
   }
   if (event === 2) {
     hygiene = Math.max(0, hygiene - 20);
-    console.log("your cat rolled around in the dirt!");
+    textlog(`your cat rolled around in the dirt!`, "ren");
   }
   if (event === 3) {
     health = Math.max(0, health - 5);
     intelligence = Math.max(0, intelligence - 1);
-    console.log("your cat ate something bad!");
+    textlog(`your cat ate something bad!`, "ren");
   }
   if (event === 4) {
     energy = Math.max(0, energy - 15);
-    console.log("your cat had a bad nap!");
+  textlog(`your cat had a bad nap!`, "ren");
   }
   if (event === 5) {
     hunger = Math.max(0, hunger - 10);
-    console.log("your cat knocked over its food!");
+    textlog(`your cat knocked over its food!`, "ren");
   }
 }
+
 
 // random event function
 
@@ -1432,7 +1495,7 @@ function randomEvent() {
     } else if (roll < goodEventChance + badEventChance) {
         badEvent();
     } else {
-        console.log("No event happened.");
+        textlog(`No event happened.`);
     }
 }
 
