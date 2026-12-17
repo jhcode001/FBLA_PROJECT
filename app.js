@@ -36,6 +36,15 @@ let previousCatMood = null;
 let previousCatName = null;
 let moodPopupTimer;
 
+const songs = [
+    "assets/audio/Just_noise.mp3",
+    "assets/audio/DG.mp3"
+];
+
+let currentSong = 0;
+let shuffle = false;
+let music = null;
+
 // Displays a message when the cat's mood changes.
 function showMoodPopup(catMood) {
     let popup = document.getElementById("mood-popup");
