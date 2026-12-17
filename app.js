@@ -281,30 +281,30 @@ function useInventoryItem(itemId) {
 // Array containing the available jobs
 
 const jobs = [
-  { name: "Pet Store Assistant", hours: 60, salary: 40, level: 2 },
-  { name: "Grocery Clerk", hours: 80, salary: 55, level: 5 },
-  { name: "Dog Walker", hours: 40, salary: 30, level: 1 },
-  { name: "Barista", hours: 100, salary: 65, level: 7 },
-  { name: "Cashier", hours: 80, salary: 50, level: 3 },
-  { name: "Delivery Driver", hours: 120, salary: 95, level: 15 },
-  { name: "Receptionist", hours: 120, salary: 120, level: 20 },
-  { name: "Office Assistant", hours: 140, salary: 135, level: 23 },
-  { name: "Veterinary Assistant", hours: 160, salary: 180, level: 35 },
-  { name: "Pet Groomer", hours: 140, salary: 165, level: 30 },
+  { name: "Dog Walker", hours: 40, salary: 12, level: 1 },
+  { name: "Pet Store Assistant", hours: 60, salary: 16, level: 2 },
+  { name: "Cashier", hours: 80, salary: 20, level: 3 },
+  { name: "Grocery Clerk", hours: 80, salary: 22, level: 5 },
+  { name: "Barista", hours: 100, salary: 26, level: 7 },
+  { name: "Pizza Delivery", hours: 100, salary: 30, level: 9 },
+  { name: "Valet", hours: 100, salary: 34, level: 12 },
+  { name: "Delivery Driver", hours: 120, salary: 38, level: 15 },
+  { name: "Lifeguard", hours: 120, salary: 44, level: 18 },
+  { name: "Receptionist", hours: 120, salary: 48, level: 20 },
+  { name: "Office Assistant", hours: 140, salary: 54, level: 23 },
+  { name: "Garbage Collector", hours: 160, salary: 60, level: 26 },
+  { name: "Pet Groomer", hours: 140, salary: 66, level: 30 },
+  { name: "Veterinary Assistant", hours: 160, salary: 72, level: 35 },
+  { name: "Barber", hours: 140, salary: 80, level: 40 },
+  { name: "Photographer", hours: 120, salary: 90, level: 45 },
+  { name: "Personal Trainer", hours: 140, salary: 100, level: 50 },
   {
     name: "Content Creator",
     hours: 180,
-    salary: { min: 20, max: 500 },
+    salary: { min: 8, max: 200 },
     level: 60,
   },
-  { name: "Lifeguard", hours: 120, salary: 110, level: 18 },
-  { name: "Barber", hours: 140, salary: 200, level: 40 },
-  { name: "Valet", hours: 100, salary: 85, level: 12 },
-  { name: "Pizza Delivery", hours: 100, salary: 75, level: 9 },
-  { name: "Photographer", hours: 120, salary: 225, level: 45 },
-  { name: "Garbage Collector", hours: 160, salary: 150, level: 26 },
-  { name: "Personal Trainer", hours: 140, salary: 250, level: 50 },
-  { name: "Pediatrician", hours: 200, salary: 400, level: 75 },
+  { name: "Pediatrician", hours: 200, salary: 160, level: 75 },
 ];
 
 // Store the selected job
@@ -725,16 +725,20 @@ async function startGame(event) {
 }
 
 async function HomePageSkip() {
-  if (localStorage.getItem("GetAJobSave")) {
-    loadGameSave();
-    updateStats();
-    updateJobScreen();
-    updateGoldDisplay();
-    updateInventoryDisplay();
-    updateLevelDisplay();
-  } else {
-    document.body.innerHTML = firsthtml;
-  }
+    if (localStorage.getItem("GetAJobSave")) {
+
+        loadGameSave();
+        document.body.innerHTML = HomePagehtml();
+
+        updateStats();
+        updateJobScreen();
+        updateGoldDisplay();
+        updateInventoryDisplay();
+        updateLevelDisplay();
+
+    } else {
+        document.body.innerHTML = firsthtml;
+    }
 }
 
 function imagesetter(petname) {
@@ -810,6 +814,9 @@ async function Homepagestart(petname) {
   });
 
   curpet = petname;
+
+  setupMusicElement();
+  loadSong();
 
   await bg();
 
@@ -905,11 +912,13 @@ function selectMenu(button) {
 // Go to the home button function
 
 function goHome() {
-  HomePageBool = false;
+    stopMusic();
 
-  localStorage.setItem("HomePageBool", JSON.stringify(false));
+    HomePageBool = false;
 
-  document.body.innerHTML = firsthtml;
+    localStorage.setItem("HomePageBool", JSON.stringify(false));
+
+    document.body.innerHTML = firsthtml;
 }
 
 function toggleSidePart() {
@@ -1298,17 +1307,160 @@ function closeSettings() {
 }
 
 // Audio settings placeholder.
-function openAudioSettings() {
 
+// OPEN AUDIO SETTINGS
+function openAudioSettings() {
+  
     const display = document.getElementById("statsDisplay");
 
     display.innerHTML = `
-        <h3>Audio Settings 🔊</h3>
-        <p>Audio settings coming soon!</p>
-        <!-- audio features add here. -->
+        <div class="player">
+
+            <h3>Audio Settings 🔊</h3>
+
+            <p id="songName"></p>
+
+            <button onclick="togglePlay()" id="playButton">
+                ▶ Play
+            </button>
+
+            <button onclick="nextSong()">
+                ⏭ Next
+            </button>
+
+            <button onclick="toggleShuffle()" id="shuffleButton">
+                🔀 Shuffle: OFF
+            </button>
+
+            <button onclick="toggleMute()" id="muteButton">
+                🔊 Mute
+            </button>
+
+        </div>
     `;
+
+    setupMusicSettings();
 }
 
+
+// SETUP MUSIC SETTINGS
+function setupMusicElement() {
+
+    // Create the audio element if it doesn't exist
+    if (!music) {
+        music = document.createElement("audio");
+
+        // Put it in the head so body.innerHTML won't delete it
+        document.head.appendChild(music);
+
+        music.volume = 0.1;
+
+        // Automatically play the next song
+        music.addEventListener("ended", function() {
+            nextSong();
+        });
+    }
+}
+
+
+// LOAD SONG
+function loadSong() {
+    setupMusicElement();
+
+    music.src = songs[currentSong];
+    music.load();
+
+    music.play()
+        .then(() => {
+            console.log("Music is playing!");
+        })
+        .catch((error) => {
+            console.log("Music could not play:", error);
+        });
+}
+
+
+// PLAY / PAUSE
+function togglePlay() {
+
+    setupMusicElement();
+
+    if (music.paused) {
+
+        if (!music.src) {
+            loadSong();
+        } else {
+            music.play();
+        }
+
+    } else {
+        music.pause();
+    }
+
+    const button = document.getElementById("playButton");
+
+    if (button) {
+        button.textContent = music.paused ? "▶ Play" : "⏸ Pause";
+    }
+}
+
+
+// NEXT SONG
+function nextSong() {
+
+    if (shuffle && songs.length > 1) {
+
+        let next;
+
+        do {
+            next = Math.floor(Math.random() * songs.length);
+        } while (next === currentSong);
+
+        currentSong = next;
+
+    } else {
+        currentSong = (currentSong + 1) % songs.length;
+    }
+
+    loadSong();
+}
+
+
+// SHUFFLE
+function toggleShuffle() {
+
+    shuffle = !shuffle;
+
+    const button = document.getElementById("shuffleButton");
+
+    if (button) {
+        button.textContent =
+            "🔀 Shuffle: " + (shuffle ? "ON" : "OFF");
+    }
+}
+
+
+// MUTE
+function toggleMute() {
+
+    setupMusicElement();
+
+    music.muted = !music.muted;
+
+    const button = document.getElementById("muteButton");
+
+    if (button) {
+        button.textContent =
+            music.muted ? "🔇 Unmute" : "🔊 Mute";
+    }
+}
+
+function stopMusic() {
+    if (music) {
+        music.pause();
+        music.currentTime = 0;
+    }
+}
 
 // Stats settings placeholder.
 function openStatsSettings() {
@@ -2300,6 +2452,7 @@ function nextMonth() {
 
         </div>
     `;
+    stopMusic();
 
     setTimeout(() => {
       document.getElementById("NextText").classList.add("show");
@@ -2310,25 +2463,49 @@ function nextMonth() {
 function restartGame() {
 
     curpet = null;
-
     HomePageBool = false;
 
+    health = 100;
+    thirst = 100;
+    hunger = 100;
+    hygiene = 100;
+    mood = 100;
+    energy = 100;
+    intelligence = 50;
+
+    level = 1;
+    xp = 0;
+
+    month = 11;
+    year = 2026;
+
+    currentJob = null;
+    monthsWorked = 0;
+    raisesReceived = 0;
+    promotionsReceived = 0;
+    askedForRaise = false;
+    askedForPromotion = false;
+    extraHours = 0;
+
+    playerInventory = {};
+
+    goldBonus = 1;
+    expBonus = 1;
+
+    localStorage.removeItem("GetAJobSave");
     localStorage.removeItem("CurrentPet");
     localStorage.setItem("HomePageBool", JSON.stringify(false));
 
-    window.location.reload();
-}
+    localStorage.setItem("PlayerLevel", "1");
+    localStorage.setItem("PlayerXP", "0");
+    localStorage.setItem("PlayerInventory", "{}");
+    localStorage.setItem("PlayerGold", "0");
 
-function restartGame() {
+    if (window.GameGold) {
+        window.GameGold.setBalance(0);
+    }
 
-    curpet = null;
-
-    HomePageBool = false;
-
-    localStorage.removeItem("CurrentPet");
-    localStorage.setItem("HomePageBool", JSON.stringify(false));
-
-    window.location.reload();
+    document.body.innerHTML = firsthtml;
 }
 
 window.addEventListener("DOMContentLoaded", HomePageSkip);
