@@ -1345,6 +1345,12 @@ function openAudioSettings() {
                 🔊 Mute
             </button>
 
+            <br>
+            <a href="https://on.soundcloud.com/aOEsnTy2FN66Xqnwh6" target="_blank" rel="noopener noreferrer">
+            Listen to GETA*JOB on SoundCloud
+            </a>
+
+
         </div>
     `;
 

@@ -1310,3 +1310,536 @@ body:has(#shopPopout) #TopRightDisplay {
     visibility: visible;
     transform: translate(-50%, 0);
 }
+
+
+/* ========================================
+   COMPLETE MOBILE LAYOUT
+======================================== */
+
+@media (max-width: 600px) {
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        min-height: 100dvh;
+        overflow: hidden;
+    }
+
+    /* HEADER */
+
+    #headerthing {
+        height: 60px;
+        min-height: 60px;
+        padding: 0 12px;
+    }
+
+    #GameLogoImg {
+        height: 35px;
+    }
+
+    .right-side-nav {
+        gap: 8px;
+    }
+
+    /* MAIN MENU */
+
+    #mainBody {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        padding: 15px;
+        gap: 15px;
+        background-position: center;
+        background-size: cover;
+    }
+
+    #title {
+        font-size: 32px;
+        letter-spacing: 2px;
+        padding: 12px;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    #startGame,
+    #LoadSaves {
+        width: 220px;
+        height: 55px;
+        font-size: 24px;
+    }
+
+    /* GAME SELECTION */
+
+    #pageTitle {
+        font-size: 28px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    #gameOptions {
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+    }
+
+    .game-option {
+        width: 100%;
+    }
+
+    .game-icon {
+        width: 110px;
+        height: 110px;
+        font-size: 45px;
+        margin-bottom: 10px;
+    }
+
+    .game-option button {
+        width: 160px;
+        height: 45px;
+    }
+
+    /* MAIN GAME */
+
+    #MainBoxxy {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 100dvh;
+    }
+
+    #MainPartFrame {
+        width: 100%;
+        height: 100dvh;
+        border: none;
+        background-position: center;
+        background-size: cover;
+    }
+
+    #SidePartFrame {
+        display: none;
+    }
+
+    /* PET IMAGE */
+
+    #imagepet {
+        width: 45%;
+        height: 22%;
+        object-fit: contain;
+    }
+
+    /* STATS CONTAINER */
+
+    #StatsContainer {
+        position: fixed;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        width: calc(100% - 20px);
+        max-width: 450px;
+        padding: 12px;
+        border-radius: 10px;
+        z-index: 50;
+        transition: transform 0.35s ease-in-out;
+    }
+
+    /* HIDE STATS */
+
+    #StatsContainer.hideobject {
+        transform: translate(-50%, calc(100% + 30px));
+    }
+
+    /* DATE AND MONTH BUTTON */
+
+    .dateButton {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    #date {
+        font-size: 20px;
+    }
+
+    #NextMonthButton {
+        padding: 7px 10px;
+        font-size: 17px;
+    }
+
+    /* STAT LAYOUT */
+
+    .stats-layout {
+        display: grid;
+        grid-template-columns: 50px minmax(0, 1fr) 50px;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .stats-left {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        width: 100%;
+    }
+
+    .stat {
+        width: 100%;
+    }
+
+    .stat p {
+        font-size: 15px;
+        margin-bottom: 3px;
+    }
+
+    .bar {
+        width: 100%;
+        height: 14px;
+    }
+
+    /* INTELLIGENCE */
+
+    .stats-intelligence {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .intelligence-container {
+        gap: 5px;
+    }
+
+    .intelligence-bar {
+        width: 32px;
+        height: 145px;
+    }
+
+    .intelligence-container p {
+        font-size: 14px;
+    }
+
+    /* ENERGY */
+
+    .stats-right {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .lightning-bolt {
+        width: 32px;
+        height: 145px;
+    }
+
+    .energy-container p {
+        font-size: 14px;
+    }
+
+    /* STATS TOGGLE BUTTON */
+
+    #hideGuibutton {
+        position: fixed;
+        right: 15px;
+        bottom: 10px;
+        top: auto;
+        margin: 0;
+        width: 35px;
+        height: 30px;
+        transform: none;
+        z-index: 60;
+        background-color: #d8e5ed;
+        border: 2px solid #26343d;
+        border-radius: 5px;
+        font-size: 22px;
+    }
+
+    /* EVENT LOG */
+
+    #EvenetLog {
+        position: fixed;
+        top: 65px;
+        left: 10px;
+        right: auto;
+        margin: 0;
+        width: 115px;
+        height: 140px;
+        font-size: 14px;
+        z-index: 20;
+    }
+
+    /* PLAY WITH CAT */
+
+    #playwithcatbtn {
+        position: fixed;
+        right: 10px;
+        bottom: 180px;
+        width: 120px;
+        height: 55px;
+        margin: 0;
+        z-index: 10;
+    }
+
+    /* HOME BUTTON */
+
+    #HomePageButton {
+        top: 10px;
+        left: 10px;
+        z-index: 1200;
+    }
+
+    /* INVENTORY SIDEBAR */
+
+    #SidePartFrame2 {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 85%;
+        max-width: 300px;
+        height: 100dvh;
+        z-index: 1100;
+        transform: translateX(100%);
+        transition: transform 0.35s ease;
+        overflow-y: auto;
+    }
+
+    #SidePartFrame2.open {
+        transform: translateX(0);
+    }
+
+    #InventoryXButton {
+        top: 10px;
+        left: 10px;
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .inventory-item span {
+        font-size: 24px;
+    }
+
+    .inventory-item p {
+        font-size: 15px;
+    }
+
+    /* GOLD AND LEVEL DISPLAY */
+
+    #TopRightDisplay {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        gap: 5px;
+        z-index: 101;
+    }
+
+    #GoldDisplay {
+        padding: 5px 8px;
+        font-size: 19px;
+    }
+
+    #LevelDisplay {
+        width: 105px;
+        padding: 5px;
+    }
+
+    #LevelText {
+        font-size: 18px;
+    }
+
+    #xpAmount {
+        font-size: 14px;
+    }
+
+    body:has(#SidePartFrame2.open) #TopRightDisplay,
+    body:has(#shopPopout) #TopRightDisplay {
+        right: 10px;
+    }
+
+    /* JOB POPUP */
+
+    #JobsPopup {
+        padding: 10px;
+    }
+
+    .jobs-popup-content {
+        width: 100%;
+        max-width: 100%;
+        max-height: 85dvh;
+        padding: 20px 12px;
+    }
+
+    .jobs-heading {
+        font-size: 28px;
+    }
+
+    .job-container {
+        padding: 10px;
+        gap: 15px;
+    }
+
+    .job-container h2 {
+        font-size: 23px;
+    }
+
+    #random-job-name,
+    #find-job {
+        width: 100%;
+        padding: 15px;
+        font-size: 21px;
+    }
+
+    .job-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .job-actions button {
+        min-height: 60px;
+        font-size: 17px;
+    }
+
+    /* GAME OVER */
+
+    #GameOverScreen {
+        width: 100%;
+        height: 100dvh;
+    }
+
+    #GameOverImage {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    #GameOverText h1 {
+        font-size: 13vw;
+        padding-top: 20px;
+    }
+
+    #NextText {
+        font-size: 10vw;
+    }
+
+    #RestartButton {
+        top: 65%;
+        width: 200px;
+        padding: 12px;
+        font-size: 22px;
+    }
+
+    /* NOTIFICATIONS */
+
+    #gameMessage {
+        width: 90%;
+        font-size: 19px;
+        padding: 10px;
+        text-align: center;
+    }
+
+    #mood-popup {
+        width: 90%;
+        font-size: 16px;
+    }
+
+    /* FOOTER */
+
+    #footerthing {
+        height: 45px;
+        min-height: 45px;
+        font-size: 16px;
+    }
+}
+
+
+/* ========================================
+   SMALL PHONES
+======================================== */
+
+@media (max-width: 380px) {
+
+    #StatsContainer {
+        padding: 8px;
+    }
+
+    .stats-layout {
+        grid-template-columns: 40px minmax(0, 1fr) 40px;
+        gap: 5px;
+    }
+
+    .intelligence-bar,
+    .lightning-bolt {
+        width: 27px;
+        height: 115px;
+    }
+
+    .stat p {
+        font-size: 13px;
+    }
+
+    #date {
+        font-size: 17px;
+    }
+
+    #NextMonthButton {
+        font-size: 14px;
+        padding: 5px;
+    }
+
+    #LevelDisplay {
+        width: 90px;
+    }
+}
+
+
+/* ========================================
+   LANDSCAPE PHONES
+======================================== */
+
+@media (max-width: 900px) and (orientation: landscape) {
+
+    #StatsContainer {
+        width: 65%;
+        max-width: 550px;
+        bottom: 5px;
+        padding: 7px;
+    }
+
+    .stats-layout {
+        grid-template-columns: 40px minmax(0, 1fr) 40px;
+        gap: 8px;
+    }
+
+    .intelligence-bar,
+    .lightning-bolt {
+        height: 95px;
+        width: 28px;
+    }
+
+    .stats-left {
+        gap: 4px;
+    }
+
+    .stat p {
+        font-size: 13px;
+    }
+
+    .bar {
+        height: 10px;
+    }
+
+    #date {
+        font-size: 16px;
+    }
+
+    #NextMonthButton {
+        font-size: 14px;
+        padding: 4px 8px;
+    }
+}
