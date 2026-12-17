@@ -592,6 +592,8 @@ function addXP(amount) {
     xp -= getRequiredXP();
     level++;
 
+    levelUpRewards();
+
     showGameMessage("Level Up! Level " + level, "⭐");
   }
 
@@ -599,6 +601,7 @@ function addXP(amount) {
   localStorage.setItem("PlayerXP", xp);
 
   updateLevelDisplay();
+  updateStats();
 }
 
 function updateLevelDisplay() {
@@ -611,6 +614,178 @@ function updateLevelDisplay() {
 
   document.getElementById("xpFill").style.width = (xp / requiredXP) * 100 + "%";
 }
+
+/* buffs for leveling up perm */
+
+function applyLevelBuffs() {
+
+    if (level >= 2) {
+        goldBonus *= 1.02;
+        expBonus *= 1.02;
+    }
+
+    if (level >= 3) {
+        hungerDec *= 0.98;
+        thirstDec *= 0.98;
+    }
+
+    if (level >= 5) {
+        goldBonus *= 1.05;
+        healthDec *= 0.98;
+        energyDec *= 0.98;
+    }
+
+    if (level >= 7) {
+        hygieneDec *= 0.97;
+        moodDec *= 0.97;
+    }
+
+    if (level >= 9) {
+        expBonus *= 1.05;
+        intelligenceDec *= 0.95;
+    }
+
+    if (level >= 12) {
+        goldBonus *= 1.05;
+        hungerDec *= 0.95;
+        thirstDec *= 0.95;
+    }
+
+    if (level >= 15) {
+        expBonus *= 1.10;
+        energyDec *= 0.95;
+    }
+
+    if (level >= 18) {
+        healthDec *= 0.95;
+        hygieneDec *= 0.95;
+    }
+
+    if (level >= 20) {
+        goldBonus *= 1.10;
+        moodDec *= 0.95;
+        intelligenceDec *= 0.90;
+    }
+
+    if (level >= 23) {
+        hungerDec *= 0.95;
+        thirstDec *= 0.95;
+    }
+
+    if (level >= 26) {
+        energyDec *= 0.95;
+        hygieneDec *= 0.95;
+    }
+
+    if (level >= 30) {
+        goldBonus *= 1.10;
+        expBonus *= 1.10;
+        healthDec *= 0.95;
+    }
+
+    if (level >= 35) {
+        moodDec *= 0.90;
+        intelligenceDec *= 0.90;
+    }
+
+    if (level >= 40) {
+        goldBonus *= 1.10;
+        hungerDec *= 0.90;
+        thirstDec *= 0.90;
+    }
+
+    if (level >= 45) {
+        hygieneDec *= 0.90;
+        energyDec *= 0.90;
+    }
+
+    if (level >= 50) {
+        goldBonus *= 1.15;
+        expBonus *= 1.15;
+        healthDec *= 0.90;
+        moodDec *= 0.90;
+    }
+
+    if (level >= 60) {
+        goldBonus *= 1.15;
+        expBonus *= 1.15;
+        intelligenceDec *= 0.85;
+    }
+
+    if (level >= 75) {
+        goldBonus *= 1.25;
+        expBonus *= 1.20;
+        healthDec *= 0.90;
+        thirstDec *= 0.90;
+        hungerDec *= 0.90;
+        hygieneDec *= 0.90;
+        moodDec *= 0.90;
+        energyDec *= 0.90;
+        intelligenceDec *= 0.90;
+    }
+}
+
+/* stuff for one time rewards for leveling up */
+
+function levelUpRewards() {
+
+    // Every level up
+    health = Math.min(100, health + 2);
+    thirst = Math.min(100, thirst + 3);
+    hunger = Math.min(100, hunger + 3);
+    hygiene = Math.min(100, hygiene + 2);
+    mood = Math.min(100, mood + 3);
+    energy = Math.min(100, energy + 3);
+    intelligence = Math.min(100, intelligence + 1);
+
+    // Every 5 levels
+    if (level % 5 === 0) {
+        health = Math.min(100, health + 5);
+        thirst = Math.min(100, thirst + 5);
+        hunger = Math.min(100, hunger + 5);
+        hygiene = Math.min(100, hygiene + 5);
+        mood = Math.min(100, mood + 5);
+        energy = Math.min(100, energy + 5);
+        intelligence = Math.min(100, intelligence + 2);
+        xp += 10;
+    }
+
+    // Every 10 levels
+    if (level % 10 === 0) {
+        health = Math.min(100, health + 10);
+        thirst = Math.min(100, thirst + 10);
+        hunger = Math.min(100, hunger + 10);
+        hygiene = Math.min(100, hygiene + 10);
+        mood = Math.min(100, mood + 10);
+        energy = Math.min(100, energy + 10);
+        intelligence = Math.min(100, intelligence + 3);
+        xp += 25;
+    }
+
+    // Special milestone rewards
+    if (level === 25) {
+        intelligence = Math.min(100, intelligence + 5);
+        xp += 50;
+    }
+
+    if (level === 50) {
+        intelligence = Math.min(100, intelligence + 10);
+        xp += 100;
+    }
+
+    if (level === 75) {
+        health = 100;
+        thirst = 100;
+        hunger = 100;
+        hygiene = 100;
+        mood = 100;
+        energy = 100;
+        intelligence = 100;
+        xp += 150;
+    }
+}
+
+/* end of level functions */
 
 function bg() {
   const bg = document.getElementById("bgthing");
@@ -1322,31 +1497,42 @@ function closeJobs() {
 // Randomly select a job
 
 function findJob() {
-  if (currentJob !== null) {
-    return;
-  }
+    if (currentJob !== null) {
+        return;
+    }
 
-  const randomIndex = Math.floor(Math.random() * jobs.length);
+    // Only include jobs the player has unlocked
+    const availableJobs = jobs.filter(job => level >= job.level);
 
-  currentJob = { ...jobs[randomIndex] };
+    // Make sure there are available jobs
+    if (availableJobs.length === 0) {
+        showGameMessage("No jobs available!", "🔒");
+        return;
+    }
 
-  if (typeof currentJob.salary === "object") {
-    const min = currentJob.salary.min;
-    const max = currentJob.salary.max;
+    // Randomly select an unlocked job
+    const randomIndex = Math.floor(Math.random() * availableJobs.length);
 
-    currentJob.salary = Math.floor(Math.random() * (max - min + 1)) + min;
-  }
+    currentJob = { ...availableJobs[randomIndex] };
 
-  monthsWorked = 0;
-  raisesReceived = 0;
-  promotionsReceived = 0;
-  extraHours = 0;
-  askedForRaise = false;
-  askedForPromotion = false;
+    // Random salary for Content Creator
+    if (typeof currentJob.salary === "object") {
+        const min = currentJob.salary.min;
+        const max = currentJob.salary.max;
 
-  document.getElementById("job-message").textContent = "";
+        currentJob.salary = Math.floor(Math.random() * (max - min + 1)) + min;
+    }
 
-  updateJobScreen();
+    monthsWorked = 0;
+    raisesReceived = 0;
+    promotionsReceived = 0;
+    extraHours = 0;
+    askedForRaise = false;
+    askedForPromotion = false;
+
+    document.getElementById("job-message").textContent = "";
+
+    updateJobScreen();
 }
 
 // Quit current job
@@ -2139,6 +2325,10 @@ function nextMonth() {
     moodDec *= 1.35;
     energyDec *= 1.3;
   }
+
+  /* updating level buffs */
+
+  applyLevelBuffs();
 
   //if statments for energy
   health = Math.max(0, health - 1 * healthDec);
