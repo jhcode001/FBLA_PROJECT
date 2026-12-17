@@ -1241,10 +1241,6 @@ body:has(#SidePartFrame2.open) #TopRightDisplay {
     right: 300px;
 }
 
-body:has(#shopPopout) #TopRightDisplay {
-    right: 300px;
-}
-
 #RestartButton {
     position: absolute;
     top: 55%;
