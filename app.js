@@ -25,17 +25,10 @@ let energyDec = 1;
 let goodEventChance = 0;
 let badEventChance = 0;
 
-// shop(main)
-/* const shopItems = [
-    { name: "Basic Food", price: 10, emoji: "🐟" },
-    { name: "Fresh Water", price: 8, emoji: "💧" },
-    { name: "Cat Toy", price: 25, emoji: "🧸" },
-    { name: "Soft Blanket", price: 35, emoji: "🛏️" },
-    { name: "Grooming Brush", price: 20, emoji: "🪮" },
-    { name: "Treat Pack", price: 15, emoji: "🦴" },
-    { name: "Comfy Bed", price: 50, emoji: "🐈" },
-    { name: "Scratch Post", price: 45, emoji: "🪵" }
-]; */
+/* levels */
+let level = Number(localStorage.getItem("PlayerLevel")) || 1;
+let xp = Number(localStorage.getItem("PlayerXP")) || 0;
+let baseXP = 25;
 
 // Items available in the shop and their effects on the cat.
 //test shop for inventory
@@ -356,8 +349,28 @@ const HomePagehtml = () => `
         <div id="MainPartFrame" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
         <button id="HomePageButton" onclick="toggleSidePart()">☰</button>
 
-        <div id="GoldDisplay">
-          🪙 Gold: <span id="goldAmount">0</span>
+        <div id="TopRightDisplay">
+
+            <div id="LevelDisplay">
+                <div id="LevelText">
+                    ⭐ Level <span id="levelAmount">${level}</span>
+                </div>
+
+                <div id="xpAmount">
+                    ${xp} / ${getRequiredXP()} XP
+                </div>
+
+                <div id="xpBar">
+                    <div id="xpFill"
+                        style="width: ${xp / getRequiredXP() * 100}%">
+                    </div>
+                </div>
+            </div>
+
+            <div id="GoldDisplay">
+                🪙 Gold: <span id="goldAmount">0</span>
+            </div>
+
         </div>
 
         <!--side bar -->
@@ -556,6 +569,44 @@ function updateGoldDisplay() {
   }
 }
 
+function getRequiredXP() {
+    if (level === 1) {
+        return 50;
+    }
+
+    return 50 + level * 10;
+}
+
+/* level functions */
+
+function addXP(amount) {
+    xp += amount;
+
+    while (xp >= getRequiredXP()) {
+        xp -= getRequiredXP();
+        level++;
+
+        showGameMessage("Level Up! Level " + level, "⭐");
+    }
+
+    localStorage.setItem("PlayerLevel", level);
+    localStorage.setItem("PlayerXP", xp);
+
+    updateLevelDisplay();
+}
+
+function updateLevelDisplay() {
+    const requiredXP = getRequiredXP();
+
+    document.getElementById("levelAmount").textContent = level;
+
+    document.getElementById("xpAmount").textContent =
+        xp + " / " + requiredXP + " XP";
+
+    document.getElementById("xpFill").style.width =
+        (xp / requiredXP * 100) + "%";
+}
+
 function bg() {
   const bg = document.getElementById("bgthing");
 
@@ -633,6 +684,7 @@ async function HomePageSkip() {
     updateJobScreen();
     updateGoldDisplay();
     updateInventoryDisplay();
+    updateLevelDisplay();
   } else {
     document.body.innerHTML = firsthtml;
   }
@@ -746,15 +798,18 @@ function toggleSidePart() {
   }
 }
 
-/* function openInventory() {
-  const inventory = document.getElementById("SidePartFrame2");
+function closeAllMenus() {
+    document.getElementById("SidePartFrame2")?.classList.remove("open");
+    document.getElementById("JobsPopup")?.classList.add("hidden");
+    document.getElementById("shopPopout")?.remove();
+}
 
-  inventory.classList.toggle("open");
-} */
 function openInventory() {
+    closeAllMenus();
+
     const inventory = document.getElementById("SidePartFrame2");
 
-    inventory.classList.toggle("open");
+    inventory.classList.add("open");
 
     updateInventoryDisplay();
 }
@@ -820,6 +875,8 @@ function addShopStyles() {
 
 // Open the Shop
 function openShop() {
+  closeAllMenus();
+
   const shopHost = document.getElementById("SidePartFrame2");
 
   if (!shopHost) return;
@@ -831,8 +888,8 @@ function openShop() {
 
   addShopStyles();
 
-  // Make sure the existing side panel is open
-  shopHost.classList.add("open");
+  // Make sure the inventory is closed
+  shopHost.classList.remove("open");
 
   // Don't create a second Shop if one is already open
   if (document.getElementById("shopPopout")) return;
@@ -865,40 +922,20 @@ function openShop() {
 
   shop.innerHTML = shopHTML;
 
-  // Close Inventory if it is currently open
-  document.getElementById("SidePartFrame2").classList.remove("open");
-
   // Add Shop directly to the page instead of Inventory
   document.body.appendChild(shop);
 }
 
 // Close the Shop
 function closeShop() {
-  const shop = document.getElementById("shopPopout");
+    const shop = document.getElementById("shopPopout");
 
-  if (shop) {
-    shop.remove();
-  }
-
-  document.getElementById("SidePartFrame2").classList.remove("open");
+    if (shop) {
+        shop.remove();
+    }
 }
 
-// Buy an item using the existing Gold system
-//main shop function
-/* function buyShopItem(index) {
-  const item = shopItems[index];
 
-  if (!item || !window.GameGold) return;
-
-  if (window.GameGold.spend(item.price)) {
-    updateShopGoldDisplay();
-    updateGoldDisplay();
-    alert("You bought " + item.name + "!");
-  } else {
-    alert("You don't have enough gold!");
-  }
-} */
-//test function
 // Buy an item and add it to the inventory.
 function buyShopItem(index) {
     const item = shopItems[index];
@@ -979,7 +1016,8 @@ window.addEventListener("goldChanged", updateGoldDisplay);
 // Open jobs popup
 
 function openJobs() {
-  document.getElementById("JobsPopup");
+  closeAllMenus();
+
   document.getElementById("JobsPopup").classList.remove("hidden");
 
   updateJobScreen();
@@ -1251,41 +1289,8 @@ function calculateMonthlyIncome() {
 
   return Number(((normalPay + overtimePay) * goldBonus).toFixed(2));
 }
-//original function
-/* function updateJobMonth() {
 
-    monthlyIncome = calculateMonthlyIncome();
 
-    if (window.GameGold) {
-      window.GameGold.add(monthlyIncome);
-      updateGoldDisplay();
-    } else {
-      console.error("Gold system was not loaded!");
-    }
-    updateGoldDisplay();
-
-    if (currentJob !== null) {
-
-        monthsWorked++;
-
-        console.log("Monthly paycheck: $" + monthlyIncome);
-        console.log("Total Gold: " + window.GameGold.getBalance());
-        console.log("Months worked: " + monthsWorked);
-
-    }
-
-    // Reset monthly limits
-
-    askedForRaise = false;
-    askedForPromotion = false;
-    extraHours = 0;
-
-    document.getElementById("job-message").textContent = "";
-
-    updateJobScreen();
-
-} */
-//test function
 function updateJobMonth() {
   // Only pay the player if they have a job.
   if (currentJob !== null) {
@@ -1293,7 +1298,7 @@ function updateJobMonth() {
     monthlyIncome = Math.round(calculateMonthlyIncome());
 
     // Award the gold.
-    if (monthlyIncome > 0) {
+    if (monthlyIncome > 0 && window.GameGold) {
       window.GameGold.add(monthlyIncome);
     }
 
@@ -1302,7 +1307,7 @@ function updateJobMonth() {
     monthsWorked++;
 
     console.log("Monthly Paycheck: $" + monthlyIncome);
-    console.log("Total Gold: " + window.GameGold.getBalance());
+    console.log("Total Gold: " + window.GameGold?.getBalance());
     console.log("Months worked: " + monthsWorked);
   }
 
@@ -1552,7 +1557,6 @@ function nextMonth() {
   //if statments for thirst
 
   if (thirst === 100) {
-  if (thirst === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
   } else if (thirst >= 90) {
@@ -1594,7 +1598,6 @@ function nextMonth() {
 
   //if statments for hunger
 
-  if (hunger === 100) {
   if (hunger === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
@@ -1642,7 +1645,6 @@ function nextMonth() {
   //if statments for hygiene
 
   if (hygiene === 100) {
-  if (hygiene === 100) {
     goldBonus *= 1.05;
     expBonus *= 1.05;
   } else if (hygiene >= 90) {
@@ -1685,7 +1687,6 @@ function nextMonth() {
 
   //if statments for mood
 
-  if (mood === 100) {
   if (mood === 100) {
     goldBonus *= 1.05;
     expBonus *= 1.03;
@@ -1735,7 +1736,6 @@ function nextMonth() {
   //if statments for energy
 
   if (energy === 100) {
-  if (energy === 100) {
     goldBonus *= 1.1;
     expBonus *= 1.1;
   } else if (energy >= 90) {
@@ -1773,7 +1773,6 @@ function nextMonth() {
 
   //if statments for intelligence
 
-  if (intelligence === 100) {
   if (intelligence === 100) {
     hungerDec *= 0.8;
     thirstDec *= 0.8;
@@ -1856,6 +1855,9 @@ function nextMonth() {
 
   // Update job progress and receive paycheck
   updateJobMonth();
+
+  //experience points for the month
+  addXP(Math.round(baseXP * expBonus));
 
   // Move to next month
   month++;
