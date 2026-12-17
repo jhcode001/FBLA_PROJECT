@@ -30,6 +30,49 @@ let level = Number(localStorage.getItem("PlayerLevel")) || 1;
 let xp = Number(localStorage.getItem("PlayerXP")) || 0;
 let baseXP = 25;
 
+
+// Tracks the cat's previous mood.
+let previousCatMood = null;
+let previousCatName = null;
+let moodPopupTimer;
+
+// Displays a message when the cat's mood changes.
+function showMoodPopup(catMood) {
+    let popup = document.getElementById("mood-popup");
+
+    // Create the popup if it does not exist.
+    if (!popup) {
+        popup = document.createElement("div");
+        popup.id = "mood-popup";
+        document.body.appendChild(popup);
+    }
+
+    // Choose a message based on the cat's mood.
+    let message = "";
+
+    if (catMood === "happy") {
+        message = `${curpet} is feeling great! Keep up the good care!`;
+    } else if (catMood === "sad") {
+        message = `${curpet} seems a little down. Check its needs!`;
+    } else if (catMood === "angry") {
+        message = `${curpet} is getting grumpy. It might need some attention!`;
+    } else if (catMood === "tired") {
+        message = `${curpet} is feeling sleepy. Some rest might help!`;
+    }
+
+    popup.textContent = message;
+
+    // Show the popup.
+    popup.classList.add("show");
+
+    // Remove the popup after a few seconds.
+    clearTimeout(moodPopupTimer);
+
+    moodPopupTimer = setTimeout(() => {
+        popup.classList.remove("show");
+    }, 3000);
+}
+
 // Items available in the shop and their effects on the cat.
 //test shop for inventory
 const shopItems = [
@@ -707,6 +750,57 @@ function imagesetter(petname) {
     }
   }
 }
+
+//change cat based on mood
+function updateCatAppearance() {
+    const petImage = document.getElementById("imagepet");
+
+    if (!petImage || !curpet) return;
+
+    let catType = "";
+
+    if (curpet === "Mochi") {
+        catType = "Tuxedo";
+    } else if (curpet === "Nyan") {
+        catType = "Calico";
+    } else if (curpet === "Evil Cat") {
+        catType = "Ginger";
+    }
+
+    let catMood = "happy";
+
+    if (health <= 30 || hunger <= 20 || thirst <= 20) {
+        catMood = "sad";
+    } else if (energy <= 20) {
+        catMood = "tired";
+    } else if (hygiene <= 20 || mood <= 25) {
+        catMood = "angry";
+    } else if (mood <= 50) {
+        catMood = "sad";
+    } else if (mood < 75) {
+        catMood = "tired";
+    }
+
+    const newImage = `assets/icons/${catMood}${catType}.png`;
+
+    if (petImage.getAttribute("src") !== newImage) {
+        petImage.style.opacity = "0";
+
+        setTimeout(() => {
+            petImage.src = newImage;
+            petImage.alt = `${catType} cat - ${catMood}`;
+            petImage.style.opacity = "1";
+        }, 350);
+    }
+
+    if (previousCatName === curpet && previousCatMood !== catMood) {
+        showMoodPopup(catMood);
+    }
+
+    previousCatName = curpet;
+    previousCatMood = catMood;
+}
+
 
 async function Homepagestart(petname) {
   const buttons = document.body.querySelectorAll("button");
@@ -1760,6 +1854,9 @@ function updateStats() {
   document.getElementById("intelligenceFill").style.height = intelligence + "%";
   document.getElementById("intelligenceText").textContent =
     intelligence.toFixed(0);
+
+  // Update the cat's mood and appearance.
+  updateCatAppearance();
 }
 
 // Update job information

@@ -1276,3 +1276,37 @@ body:has(#shopPopout) #TopRightDisplay {
     text-shadow: 0 0 12px white;
     transform: translate(-50%, -50%) scale(1.1);
 }
+
+/* Smooth cat image transition */
+#imagepet {
+    transition: opacity 0.35s ease-in-out;
+}
+
+/* Cat mood notification */
+#mood-popup {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+
+    background-color: #344b57;
+    color: white;
+    padding: 14px 22px;
+    border: 2px ridge black;
+    border-radius: 10px;
+
+    font-size: 16px;
+    text-align: center;
+    z-index: 1000;
+
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Makes the popup appear */
+#mood-popup.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
