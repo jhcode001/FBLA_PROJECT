@@ -358,10 +358,11 @@ img {
   margin-right: 110rem;
   opacity: 0;
   z-index: 1100;
+  color: #26343d;
 }
 
 #SidePartFrame2 {
-    background-color: #344b57;
+    background-color: #d8e5ed;
     height: 100vh;
     width: 280px;
     border: 2px ridge black;
@@ -377,6 +378,7 @@ img {
 
     overflow-y: auto;
     overflow-x: hidden;
+    color: #26343d;
 }
 
 #SidePartFrame2.open {
@@ -384,7 +386,7 @@ img {
 }
 
 #SidePartFrame2 h2 {
-    color: white;
+    color: #26343d;
     text-align: center;
     margin: 20px 0;
 }
@@ -409,12 +411,6 @@ img {
     color: darkred;
 }
 
-/* .inventory-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-    padding: 15px;
-} */
  .inventory-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -459,7 +455,7 @@ img {
     top: 10px;
     right: 10px;
 
-    background-color: #344b57;
+    background-color: #d8e5ed;
     border: 3px solid #26343d;
     border-radius: 6px;
 
@@ -467,7 +463,7 @@ img {
 
     font-family: "VT323", monospace;
     font-size: 26px;
-    color: gold;
+    color: rgb(160, 140, 30);
 
     z-index: 101;
 }
@@ -552,8 +548,6 @@ img {
     background-color: #a8cfdf;
 }
 
-/* three column stats layout */
-
 .stats-layout {
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr) 120px;
@@ -561,8 +555,6 @@ img {
     gap: 25px;
     width: 100%;
 }
-
-/* middle stats */
 
 .stats-left {
     display: flex;
@@ -751,8 +743,6 @@ img {
   background-color: #ff9633;
 }
 
-/* JOBS POPUP */
-
 #JobsPopup {
     position: fixed;
     top: 0;
@@ -786,7 +776,6 @@ img {
     animation: jobsPopOut 0.3s ease;
 }
 
-/* POPUP ANIMATION */
 
 @keyframes jobsPopOut {
     from {
@@ -799,8 +788,6 @@ img {
         transform: scale(1);
     }
 }
-
-/* CLOSE BUTTON */
 
 #JobsXButton {
     position: absolute;
@@ -1025,6 +1012,7 @@ img {
     font-size: 132px;
     color: rgba(255, 255, 255, 0.514);
     opacity: 0;
+    user-select: none;
 }
 
 #NextText.show {
@@ -1119,39 +1107,14 @@ img {
     }
 }
 
-#GoldDisplay {
-    position: fixed;
-    top: 10px;
-    right: 10px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    z-index: 101;
-    transition: right 0.5s ease;
-}
-
-#LevelDisplay {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    visibility: visible;
-    opacity: 1;
-    min-width: 180px;
-    padding: 10px;
-    background-color: #26343d;
-    border-radius: 6px;
-}
 
 #LevelText {
-    color: #c4a5ff;
+    color: #26343d;
     font-size: 26px;
 }
 
 #xpAmount {
-    color: white;
+    color: #26343d;
     font-size: 18px;
 }
 
@@ -1191,7 +1154,7 @@ img {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: #344b57;
+    background-color: #d8e5ed;
     border: 3px solid #26343d;
     border-radius: 6px;
     padding: 10px;
@@ -1199,13 +1162,8 @@ img {
 }
 
 #LevelText {
-    color: #c4a5ff;
+    color: #26343d;;
     font-size: 26px;
-}
-
-#xpAmount {
-    color: white;
-    font-size: 18px;
 }
 
 #xpBar {
@@ -1228,4 +1186,36 @@ body:has(#SidePartFrame2.open) #TopRightDisplay {
 
 body:has(#shopPopout) #TopRightDisplay {
     right: 300px;
+}
+
+#RestartButton {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    padding: 15px 40px;
+    font-size: 26px;
+    font-family: "VT323", monospace;
+    letter-spacing: 3px;
+
+    color: #ff0000;
+    background-color: #100000;
+
+    border: 2px solid darkred;
+    border-radius: 3px;
+
+    text-shadow: 0 0 8px red;
+    box-shadow: 0 0 12px darkred;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#RestartButton:hover {
+    color: white;
+    background-color: darkred;
+    box-shadow: 0 0 25px red;
+    text-shadow: 0 0 12px white;
+    transform: translate(-50%, -50%) scale(1.1);
 }

@@ -1885,7 +1885,8 @@ function nextMonth() {
   }
 
   updateStats();
-  // GAME OVER
+
+  // game over
   if (health === 0) {
     document.body.innerHTML = `
         <div id="GameOverScreen">
@@ -1897,6 +1898,10 @@ function nextMonth() {
                 <p id="NextText">N̢̡̧̛͙̘̪̺̯̗̦̩̗̘͉͙͎̟ͮͧ́͂̏̀́͋͛̿ͨ͂̍̕͞͠ͅe̘̼͈̝̺̩͍͔̬͇̣̞͗͒̄̊̍͛͋̍̐ͮ̊̍͐̇͢͟͠v̱͓͚̮̟̟̊̓̏̈́̅͌͟e̯̐̐_̨̢̛̭̦̰̩͖͖͈̠͖͚̻̪̐̏ͦ̏̃͒͛ͯ͆͛̾̏͆̚͝͡r͓̳̖͇͓̰̹̟̗̒̅̆̽̒̍̓ͮͧ͛͗ͬͯ̓̓̓ͭ̔̓͢͝͡͞ ĺ͍̱̰̺̘̠̥̃̉̈͑ͫ͜ė̸̡̨̦͕̤͉̻̝̗̤̞ͭ̇̽̽ͦ͑ͮͮ̍ͦ͋ͥ̔̌͘͝t͈ͨ̊̕͠ y̬̗̹͕͔̾̀̽o̶̧̹̱̝̩̓̚̚ͅű̹̣͉ŗ̷ͫ͆ͮ_̧̛̦̭̙̙ͤ̋͗ͦͫͨͫͩͦͨͩ̑͠͞_ p̣͚̌͂̂ͮe̸̻̬͎͊̃ͮt̻̎̀̚ d̟̰̆ͭ̈_̸̢̩̥̹̬̯̤̼̟͉̤͍ͣͨ̇͌̒̀̋͌̏ͨ͗̿̑̇͌ͮ̕͘̕͟ì̸̤̼̖̥̙͑̓̈͌̎̔̊͟͠ę̡̛̛̩̬̳̞̞̖̲̮̪̖̖͇͇̜̺͍̖̯̝̬̐̌̽̋́̈́̇̔͊̂̓͂́̏́̅̽̄̕̕͜͟͠</p>
             </div>
 
+            <button id="RestartButton" onclick="restartGame()">
+              TRY AGAIN...
+            </button>
+
         </div>
     `;
 
@@ -1904,6 +1909,18 @@ function nextMonth() {
       document.getElementById("NextText").classList.add("show");
     }, 4000);
   }
+}
+
+function restartGame() {
+
+    curpet = null;
+
+    HomePageBool = false;
+
+    localStorage.removeItem("CurrentPet");
+    localStorage.setItem("HomePageBool", JSON.stringify(false));
+
+    window.location.reload();
 }
 
 window.addEventListener("DOMContentLoaded", HomePageSkip);
