@@ -1481,6 +1481,79 @@ function resetGameState() {
     window.GameGold.setBalance(0);
 }
 
+function addShopStyles() {
+    if (document.getElementById("shopStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "shopStyles";
+
+    style.textContent = `
+        #shopPopout {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+
+            width: 550px;
+            max-width: 90vw;
+            max-height: 80vh;
+
+            z-index: 1000;
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+            border-radius: 12px;
+            box-sizing: border-box;
+        }
+
+        #shopHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #shopHeader button {
+            cursor: pointer;
+            padding: 5px 12px;
+        }
+
+        #shopGoldBalance {
+            font-size: 22px;
+            margin: 15px 0;
+        }
+
+        #shopItems {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .shop-item {
+            background: #e6edf0;
+            border: 2px solid #344b57;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .shop-item button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 10px;
+            background: #b8d1dc;
+            border: 2px solid #344b57;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .shop-item button:hover {
+            background: #ff9633;
+        }
+    `;
+
+    document.head.appendChild(style);
+}
+
 // Open the Shop
 function openShop() {
   closeAllMenus();
@@ -1818,7 +1891,7 @@ function openStatsSettings() {
 
     display.innerHTML = `
         <h3>Player Statistics 📊</h3>
-        <p>Player statistics coming soon!</p>
+        <p>Player statistics coming soon! (Update 6)</p>
         <!-- stats add here. -->
     `;
 }
