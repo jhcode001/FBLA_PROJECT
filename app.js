@@ -138,7 +138,7 @@ const shopItems = [
     name: "Scratch Post",
     price: 45,
     emoji: "🪵",
-    effect: { mood: 15 },
+    effect: { mood: 30 },
   },
   {
     id: "medicine",
@@ -2932,3 +2932,147 @@ document.addEventListener("visibilitychange", function () {
         saveCurrentGame();
     }
 });
+
+/* dev tools */
+
+// Developer commands
+
+window.dev = {
+
+    promotions(amount) {
+    promotionsReceived = Math.max(0, Math.floor(amount));
+    updateJobScreen();
+    saveCurrentGame();
+},
+
+promote() {
+    if (currentJob === null) {
+        console.log("You need a job first!");
+        return;
+    }
+
+    let increase = 15;
+
+    if (promotionsReceived === 1) {
+        increase = 18;
+    } else if (promotionsReceived === 2) {
+        increase = 20;
+    } else if (promotionsReceived === 3) {
+        increase = 22;
+    } else if (promotionsReceived >= 4) {
+        increase = 25;
+    }
+
+    currentJob.salary = Number(
+        (currentJob.salary * (1 + increase / 100)).toFixed(2)
+    );
+
+    promotionsReceived++;
+
+    updateJobScreen();
+    saveCurrentGame();
+
+    console.log("Promoted! Salary increased by " + increase + "%");
+},
+
+    health(amount) {
+        health = Math.max(0, Math.min(100, amount));
+        updateStats();
+        saveCurrentGame();
+    },
+
+    thirst(amount) {
+        thirst = Math.max(0, Math.min(100, amount));
+        updateStats();
+        saveCurrentGame();
+    },
+
+    hunger(amount) {
+        hunger = Math.max(0, Math.min(100, amount));
+        updateStats();
+        saveCurrentGame();
+    },
+
+    hygiene(amount) {
+        hygiene = Math.max(0, Math.min(100, amount));
+        updateStats();
+        saveCurrentGame();
+    },
+
+    mood(amount) {
+        mood = Math.max(0, Math.min(100, amount));
+        updateStats();
+        saveCurrentGame();
+    },
+
+    energy(amount) {
+        energy = Math.max(0, Math.min(100, amount));
+        updateStats();
+        saveCurrentGame();
+    },
+
+    intelligence(amount) {
+        intelligence = Math.max(0, Math.min(100, amount));
+        updateStats();
+        saveCurrentGame();
+    },
+
+    gold(amount) {
+        window.GameGold.setBalance(Math.max(0, amount));
+        updateGoldDisplay();
+        updateShopGoldDisplay();
+        saveCurrentGame();
+    },
+
+    level(amount) {
+        level = Math.max(1, Math.floor(amount));
+        xp = 0;
+        updateLevelDisplay();
+        saveCurrentGame();
+    },
+
+    xp(amount) {
+        addXP(Math.max(0, amount));
+        saveCurrentGame();
+    },
+
+    item(id, amount = 1) {
+        for (let i = 0; i < amount; i++) {
+            addInventoryItem(id);
+        }
+    },
+
+    heal() {
+        health = 100;
+        thirst = 100;
+        hunger = 100;
+        hygiene = 100;
+        mood = 100;
+        energy = 100;
+        intelligence = 100;
+
+        updateStats();
+        saveCurrentGame();
+    },
+
+    stats() {
+        console.table({
+            health,
+            thirst,
+            hunger,
+            hygiene,
+            mood,
+            energy,
+            intelligence,
+            level,
+            xp,
+            gold: window.GameGold.getBalance()
+        });
+    },
+
+    help() {
+        console.log(Object.keys(window.dev));
+    }
+
+    
+};
