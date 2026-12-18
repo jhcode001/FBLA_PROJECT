@@ -1839,3 +1839,113 @@ body:has(#SidePartFrame2.open) #TopRightDisplay {
         padding: 4px 8px;
     }
 }
+
+#SavePage {
+    min-height: 100vh;
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 40px;
+    padding: 20px;
+    overflow-y: auto;
+
+    background-color: #9db9c7;
+    background-image: url("./assets/images/starting-page.jpg");
+    background-size: cover;
+    background-position: center;
+}
+
+#SavePage h1 {
+    font-size: 50px;
+    color: #26343d;
+}
+
+#SaveSlots {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.save-card {
+    width: 250px;
+    min-height: 400px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 12px;
+    padding: 20px;
+
+    background-color: #d8e5ed;
+    border: 4px solid #26343d;
+    border-radius: 8px;
+}
+
+.save-card img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+}
+
+.save-card h2 {
+    font-size: 28px;
+}
+
+.save-card p {
+    font-size: 22px;
+}
+
+.save-card button {
+    width: 100%;
+    padding: 10px;
+
+    font-size: 22px;
+    background-color: #b8d1dc;
+
+    border: 2px solid #26343d;
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+.save-card button:hover:not(:disabled) {
+    background-color: #ff9633;
+}
+
+.save-card button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.empty-save {
+    height: 150px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 70px;
+}
+
+#SaveBackButton {
+    width: 200px;
+    padding: 15px;
+
+    font-size: 26px;
+    background-color: #d8e5ed;
+
+    border: 3px solid #26343d;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+#SaveBackButton:hover {
+    background-color: #ff9633;
+}

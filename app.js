@@ -1,9 +1,8 @@
-let curpet = JSON.parse(localStorage.getItem("CurrentPet")) ?? null;
-let HomePageBool = JSON.parse(localStorage.getItem("HomePageBool")) ?? false;
+let curpet = null;
+let HomePageBool = false;
 
-if (!curpet) {
-  HomePageBool = false;
-}
+let activeSaveSlot = null;
+const saveSlotsKey = "GetAJobSaveSlots";
 
 // Initialize pet stats
 let health = 100;
@@ -26,8 +25,8 @@ let goodEventChance = 0;
 let badEventChance = 0;
 
 /* levels */
-let level = Number(localStorage.getItem("PlayerLevel")) || 1;
-let xp = Number(localStorage.getItem("PlayerXP")) || 0;
+let level = 1;
+let xp = 0;
 let baseXP = 25;
 
 
@@ -149,41 +148,13 @@ const shopItems = [
     effect: { health: 25 },
   },
 ];
-//shop inventory test
-// The key used to save the player's inventory.
-const inventoryKey = "PlayerInventory";
-
-// Load the saved inventory.
-function loadInventory() {
-  const savedInventory = localStorage.getItem(inventoryKey);
-
-  if (savedInventory === null) {
-    return {};
-  }
-
-  try {
-    const inventory = JSON.parse(savedInventory);
-
-    if (
-      inventory &&
-      typeof inventory === "object" &&
-      !Array.isArray(inventory)
-    ) {
-      return inventory;
-    }
-  } catch (error) {
-    console.error("Could not load inventory:", error);
-  }
-
-  return {};
-}
 
 // The player's inventory.
-let playerInventory = loadInventory();
+let playerInventory = {};
 
 // Save the inventory.
 function saveInventory() {
-  localStorage.setItem(inventoryKey, JSON.stringify(playerInventory));
+    saveCurrentGame();
 }
 
 // Add an item to the inventory.
@@ -358,7 +329,7 @@ const firsthtml = `<header id="headerthing">
 <div id="mainBody">
     <h1 id="title">GET A J*B <span id="deluxe">(deluxe edition)</span></h1>
     <button id="startGame" class="start-game-btn" onclick="startGame(this)">Start Game</button>
-    <button id="LoadSaves" class="Load-gamesaves-btn">Load Saves</button>
+    <button id="LoadSaves" class="Load-gamesaves-btn" onclick="openLoadSaves()">Load Saves</button>
 </div>
 
 <footer id="footerthing"></footer>`;
@@ -649,9 +620,6 @@ function addXP(amount) {
     showGameMessage("Level Up! Level " + level, "⭐");
   }
 
-  localStorage.setItem("PlayerLevel", level);
-  localStorage.setItem("PlayerXP", xp);
-
   updateLevelDisplay();
   updateStats();
 }
@@ -908,21 +876,8 @@ async function startGame(event) {
   }, 1000);
 }
 
-async function HomePageSkip() {
-    if (localStorage.getItem("GetAJobSave")) {
-
-        loadGameSave();
-        document.body.innerHTML = HomePagehtml();
-
-        updateStats();
-        updateJobScreen();
-        updateGoldDisplay();
-        updateInventoryDisplay();
-        updateLevelDisplay();
-
-    } else {
-        document.body.innerHTML = firsthtml;
-    }
+function HomePageSkip() {
+    document.body.innerHTML = firsthtml;
 }
 
 function imagesetter(petname) {
@@ -991,35 +946,40 @@ function updateCatAppearance() {
 
 
 async function Homepagestart(petname) {
-  const buttons = document.body.querySelectorAll("button");
 
-  buttons.forEach((button) => {
-    button.disabled = true;
-  });
+    const slot = chooseSaveSlot();
 
-  curpet = petname;
+    if (slot === null) return;
 
-  setupMusicElement();
-  loadSong();
+    const buttons = document.body.querySelectorAll("button");
 
-  await bg();
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
 
-  document.body.innerHTML = HomePagehtml();
+    resetGameState();
 
-  HomePageBool = true;
+    activeSaveSlot = slot;
+    curpet = petname;
 
-  localStorage.setItem("HomePageBool", JSON.stringify(true));
-  localStorage.setItem("CurrentPet", JSON.stringify(curpet));
+    setupMusicElement();
+    loadSong();
 
-  /* updateStats();
-  updateJobScreen();
-  updateGoldDisplay(); */
-  updateStats();
-  updateJobScreen();
-  updateGoldDisplay();
-  updateInventoryDisplay();
+    await bg();
 
-  await bg2();
+    document.body.innerHTML = HomePagehtml();
+
+    HomePageBool = true;
+
+    updateStats();
+    updateJobScreen();
+    updateGoldDisplay();
+    updateInventoryDisplay();
+    updateLevelDisplay();
+
+    saveCurrentGame();
+
+    await bg2();
 }
 
 function playwithcat(){
@@ -1096,11 +1056,13 @@ function selectMenu(button) {
 // Go to the home button function
 
 function goHome() {
+    saveCurrentGame();
+
     stopMusic();
 
+    activeSaveSlot = null;
     HomePageBool = false;
-
-    localStorage.setItem("HomePageBool", JSON.stringify(false));
+    curpet = null;
 
     document.body.innerHTML = firsthtml;
 }
@@ -1167,49 +1129,201 @@ function closeInventory() {
   document.getElementById("SidePartFrame2").classList.remove("open");
 }
 
-// Save the current game.
-function manualSave() {
-  const gameSave = {
-    curpet: curpet,
+/* this is the saving system for the game where it loads the saves on a screen */
 
-    health: health,
-    thirst: thirst,
-    hunger: hunger,
-    hygiene: hygiene,
-    mood: mood,
-    energy: energy,
-    intelligence: intelligence,
+function getSaveSlots() {
+    const savedData = localStorage.getItem(saveSlotsKey);
 
-    level: level,
-    xp: xp,
+    if (!savedData) {
+        return [null, null, null];
+    }
 
-    month: month,
-    year: year,
+    try {
+        const slots = JSON.parse(savedData);
 
-    playerInventory: playerInventory,
+        if (Array.isArray(slots)) {
+            return [
+                slots[0] ?? null,
+                slots[1] ?? null,
+                slots[2] ?? null
+            ];
+        }
+    } catch (error) {
+        console.error("Could not load saves:", error);
+    }
 
-    currentJob: currentJob,
-    monthsWorked: monthsWorked,
-    raisesReceived: raisesReceived,
-    promotionsReceived: promotionsReceived,
-    askedForRaise: askedForRaise,
-    askedForPromotion: askedForPromotion,
-    extraHours: extraHours,
-  };
-
-  localStorage.setItem("GetAJobSave", JSON.stringify(gameSave));
-
-  showGameMessage("Game saved successfully!", "💾");
+    return [null, null, null];
 }
 
-// Load the saved game.
-function loadGameSave() {
-  const savedGame = localStorage.getItem("GetAJobSave");
+/* this function is the function where you can save your save slot */
 
-  if (!savedGame) return;
+function chooseSaveSlot() {
+    const slots = getSaveSlots();
 
-  try {
-    const game = JSON.parse(savedGame);
+    const emptySlot = slots.findIndex(save => save === null);
+
+    if (emptySlot !== -1) {
+        return emptySlot;
+    }
+
+    const choice = prompt(
+        "All save slots are full.\n" +
+        "Choose a save to replace:\n\n" +
+        slots.map((save, index) =>
+            `${index + 1}: ${save.curpet} - Level ${save.level}`
+        ).join("\n")
+    );
+
+    if (choice === null) return null;
+
+    const slot = Number(choice) - 1;
+
+    if (!Number.isInteger(slot) || slot < 0 || slot > 2) {
+        alert("Invalid save slot!");
+        return null;
+    }
+
+    if (!confirm("Replace Save " + (slot + 1) + "?")) {
+        return null;
+    }
+
+    return slot;
+}
+
+/* to save everything */
+
+function saveCurrentGame() {
+    if (activeSaveSlot === null || !curpet || health <= 0) {
+        return;
+    }
+
+    const slots = getSaveSlots();
+
+    slots[activeSaveSlot] = {
+        curpet: curpet,
+
+        health: health,
+        thirst: thirst,
+        hunger: hunger,
+        hygiene: hygiene,
+        mood: mood,
+        energy: energy,
+        intelligence: intelligence,
+
+        level: level,
+        xp: xp,
+
+        gold: window.GameGold.getBalance(),
+
+        month: month,
+        year: year,
+
+        playerInventory: playerInventory,
+
+        currentJob: currentJob,
+        monthsWorked: monthsWorked,
+        raisesReceived: raisesReceived,
+        promotionsReceived: promotionsReceived,
+        askedForRaise: askedForRaise,
+        askedForPromotion: askedForPromotion,
+        extraHours: extraHours,
+        monthlyIncome: monthlyIncome,
+
+        goldBonus: goldBonus,
+        expBonus: expBonus,
+
+        savedAt: Date.now()
+    };
+
+    localStorage.setItem(
+        saveSlotsKey,
+        JSON.stringify(slots)
+    );
+}
+
+/* this is to manual save the game */
+
+function manualSave() {
+    if (activeSaveSlot === null || health <= 0) return;
+
+    saveCurrentGame();
+
+    showGameMessage(
+        "Game saved successfully!",
+        "💾"
+    );
+}
+
+/* this is to create the loaded saves when you click on a save slot */
+
+function openLoadSaves() {
+    const slots = getSaveSlots();
+
+    document.body.innerHTML = `
+        <div id="SavePage">
+
+            <h1>LOAD SAVES</h1>
+
+            <div id="SaveSlots">
+
+                ${slots.map((save, index) => `
+                    <div class="save-card">
+
+                        <h2>Save ${index + 1}</h2>
+
+                        ${save ? `
+                            <img src="${imagesetter(save.curpet)}"
+                                 alt="Saved Cat">
+
+                            <h2>${save.curpet}</h2>
+
+                            <p>⭐ Level ${save.level}</p>
+                            <p>🪙 Gold: ${save.gold}</p>
+                            <p>❤️ Health: ${Math.round(save.health)}%</p>
+
+                            <p>${months[save.month]} ${save.year}</p>
+
+                            <button onclick="loadGameSave(${index})">
+                                Load Game
+                            </button>
+
+                            <button onclick="deleteSaveSlot(${index})">
+                                Delete
+                            </button>
+                        ` : `
+                            <div class="empty-save">💾</div>
+
+                            <h2>Empty Slot</h2>
+
+                            <p>No saved game</p>
+
+                            <button disabled>
+                                Load Game
+                            </button>
+                        `}
+
+                    </div>
+                `).join("")}
+
+            </div>
+
+            <button id="SaveBackButton" onclick="HomePageSkip()">
+                Back
+            </button>
+
+        </div>
+    `;
+}
+
+/* this loads everything so the money the pet info the level ect */
+
+function loadGameSave(slot) {
+    const slots = getSaveSlots();
+    const game = slots[slot];
+
+    if (!game || game.health <= 0) return;
+
+    activeSaveSlot = slot;
 
     curpet = game.curpet;
 
@@ -1228,7 +1342,6 @@ function loadGameSave() {
     year = game.year;
 
     playerInventory = game.playerInventory || {};
-    saveInventory();
 
     currentJob = game.currentJob;
     monthsWorked = game.monthsWorked;
@@ -1237,89 +1350,135 @@ function loadGameSave() {
     askedForRaise = game.askedForRaise;
     askedForPromotion = game.askedForPromotion;
     extraHours = game.extraHours;
-  } catch (error) {
-    console.error("Could not load saved game:", error);
-  }
-}
-// Delete the saved game.
-function deleteSave() {
-  const confirmDelete = confirm(
-    "Are you sure you want to delete your saved game? This cannot be undone.",
-  );
+    monthlyIncome = game.monthlyIncome || 0;
 
-  if (!confirmDelete) return;
+    goldBonus = game.goldBonus ?? 1;
+    expBonus = game.expBonus ?? 1;
 
-  // Remove saved game information.
-  localStorage.removeItem("GetAJobSave");
-  localStorage.removeItem("CurrentPet");
-  localStorage.removeItem("HomePageBool");
+    previousCatMood = null;
+    previousCatName = null;
 
-  localStorage.removeItem("PlayerLevel");
-  localStorage.removeItem("PlayerXP");
-  localStorage.removeItem("PlayerInventory");
-  localStorage.removeItem("PlayerGold");
+    window.GameGold.setBalance(game.gold ?? 0);
 
-  showGameMessage("Save deleted!", "🗑️");
+    HomePageBool = true;
 
-  // Return to the starting screen.
-  setTimeout(() => {
-    location.reload();
-  }, 1000);
+    document.body.innerHTML = HomePagehtml();
+
+    document.getElementById("date").textContent =
+        months[month] + " " + year;
+
+    updateStats();
+    updateJobScreen();
+    updateGoldDisplay();
+    updateInventoryDisplay();
+    updateLevelDisplay();
+
+    setupMusicElement();
+    loadSong();
 }
 
-// Add the Shop's styling
-function addShopStyles() {
-  if (document.getElementById("shopStyles")) return;
+/* this is to delete the active save slot */
 
-  const style = document.createElement("style");
-  style.id = "shopStyles";
+function removeActiveSave() {
+    if (activeSaveSlot === null) return;
 
-  style.textContent = `
-        #shopPopout {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
+    const slots = getSaveSlots();
 
-        width: 550px;
-        max-width: 90vw;
-        max-height: 80vh;
+    slots[activeSaveSlot] = null;
 
-        z-index: 1000;
-        background: white;
-        padding: 20px;
-        overflow-y: auto;
-        border-radius: 12px;
-        box-sizing: border-box;
+    localStorage.setItem(
+        saveSlotsKey,
+        JSON.stringify(slots)
+    );
+
+    activeSaveSlot = null;
+}
+
+/* this is to delete the save slots that are on the home screen */
+
+function deleteSaveSlot(slot) {
+    if (!confirm("Are you sure you want to delete this save?")) {
+        return;
     }
 
-        #shopHeader {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    const slots = getSaveSlots();
 
-        #shopItems {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-top: 20px;
-        }
+    slots[slot] = null;
 
-        .shop-item {
-            border: 1px solid #ccc;
-            border-radius: 10px;
-            padding: 12px;
-            text-align: center;
-        }
+    localStorage.setItem(
+        saveSlotsKey,
+        JSON.stringify(slots)
+    );
 
-        .shop-item button {
-            margin-top: 8px;
-            cursor: pointer;
-        }
-    `;
+    openLoadSaves();
+}
 
-  document.head.appendChild(style);
+/* this is just for the delete save button */
+
+function deleteSave() {
+    if (!confirm("Are you sure you want to delete your current save?")) {
+        return;
+    }
+
+    removeActiveSave();
+
+    stopMusic();
+
+    HomePageBool = false;
+    curpet = null;
+
+    document.body.innerHTML = firsthtml;
+}
+
+/* this function deletes everything */
+
+function resetGameState() {
+    curpet = null;
+
+    health = 100;
+    thirst = 100;
+    hunger = 100;
+    hygiene = 100;
+    mood = 100;
+    energy = 100;
+    intelligence = 50;
+
+    intelligenceDec = 0;
+
+    goldBonus = 1;
+    expBonus = 1;
+
+    healthDec = 1;
+    thirstDec = 1;
+    hungerDec = 1;
+    hygieneDec = 1;
+    moodDec = 1;
+    energyDec = 1;
+
+    goodEventChance = 0;
+    badEventChance = 0;
+
+    level = 1;
+    xp = 0;
+
+    month = 11;
+    year = 2026;
+
+    currentJob = null;
+    monthsWorked = 0;
+    raisesReceived = 0;
+    promotionsReceived = 0;
+    askedForRaise = false;
+    askedForPromotion = false;
+    extraHours = 0;
+    monthlyIncome = 0;
+
+    playerInventory = {};
+
+    previousCatMood = null;
+    previousCatName = null;
+
+    window.GameGold.setBalance(0);
 }
 
 // Open the Shop
@@ -2639,8 +2798,17 @@ function nextMonth() {
 
   updateStats();
 
-  // game over
-  if (health === 0) {
+if (health > 0) {
+    saveCurrentGame();
+}
+
+// game over
+if (health === 0) {
+
+    removeActiveSave();
+
+    HomePageBool = false;
+
     document.body.innerHTML = `
         <div id="GameOverScreen">
 
@@ -2667,50 +2835,27 @@ function nextMonth() {
 
 function restartGame() {
 
-    curpet = null;
+    removeActiveSave();
+
+    stopMusic();
+
+    resetGameState();
+
     HomePageBool = false;
-
-    health = 100;
-    thirst = 100;
-    hunger = 100;
-    hygiene = 100;
-    mood = 100;
-    energy = 100;
-    intelligence = 50;
-
-    level = 1;
-    xp = 0;
-
-    month = 11;
-    year = 2026;
-
-    currentJob = null;
-    monthsWorked = 0;
-    raisesReceived = 0;
-    promotionsReceived = 0;
-    askedForRaise = false;
-    askedForPromotion = false;
-    extraHours = 0;
-
-    playerInventory = {};
-
-    goldBonus = 1;
-    expBonus = 1;
-
-    localStorage.removeItem("GetAJobSave");
-    localStorage.removeItem("CurrentPet");
-    localStorage.setItem("HomePageBool", JSON.stringify(false));
-
-    localStorage.setItem("PlayerLevel", "1");
-    localStorage.setItem("PlayerXP", "0");
-    localStorage.setItem("PlayerInventory", "{}");
-    localStorage.setItem("PlayerGold", "0");
-
-    if (window.GameGold) {
-        window.GameGold.setBalance(0);
-    }
 
     document.body.innerHTML = firsthtml;
 }
 
 window.addEventListener("DOMContentLoaded", HomePageSkip);
+
+window.addEventListener("pagehide", function () {
+    saveCurrentGame();
+});
+
+/* so you dont lose your progress when the page is hidden */
+
+document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") {
+        saveCurrentGame();
+    }
+});
